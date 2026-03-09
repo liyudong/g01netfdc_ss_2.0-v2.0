@@ -1,0 +1,301 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+	<th:block th:include="include :: header('主子表提交')" />
+	<th:block th:include="include :: datetimepicker-css" />
+	<style type="text/css">
+		table label.error{position: inherit;}select + label.error{z-index:1;right:40px;}
+	</style>
+</head>
+<body class="gray-bg">
+<div class="main-content">
+	<form id="form-add" class="form-horizontal">
+		<input type="hidden" name="id" th:value="${bean.id}"/>
+		<h4 class="form-header h4">测点编辑</h4>
+		<div class="row">
+			<div class="col-sm-6">
+				<div class="form-group">
+					<label class="col-sm-4 control-label is-required">所属项目：</label>
+					<div class="col-sm-8">
+						<select name="projectId" class="form-control" style="pointer-events: none;">
+							<option   th:each="c:${projectList}"  th:selected="${bean.projectCode eq c.proCode}" th:value="${c.id}" th:text="${c.proName}"></option>
+						</select>
+					</div>
+				</div>
+			</div>
+			<div class="col-sm-6">
+				<div class="form-group">
+					<label class="col-sm-4 control-label is-required">所属风机：</label>
+					<div class="col-sm-8">
+						<select name="fanId" class="form-control" style="pointer-events: none;">
+							<option  th:each="c:${fanList}"  th:value="${c.id}" th:text="${c.fanName}" th:selected="${bean.fanId==c.id}"></option>
+						</select>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-sm-6">
+				<div class="form-group">
+					<label class="col-sm-4 control-label">测点名称：</label>
+					<div class="col-sm-8">
+						<input id="channelName" name="channelName" placeholder="" class="form-control " type="text"  th:value="${bean.channelName}">
+					</div>
+				</div>
+			</div>
+
+			<div class="col-sm-6">
+				<div class="form-group">
+					<label class="col-sm-4 control-label">测点编码：</label>
+					<div class="col-sm-8">
+						<input id="deviceCode" name="deviceCode" placeholder="" class="form-control " type="text" th:value="${bean.deviceCode}"  style="pointer-events: none;">
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-sm-6">
+				<div class="form-group">
+					<label class="col-sm-4 control-label is-required">模式：</label>
+					<div class="col-sm-8">
+						<select name="mode" class="form-control">
+							<option value="SERVER" th:selected="${bean.mode eq 'SERVER'}">服务器模式</option>
+							<option value="CLIENT" th:selected="${bean.mode eq 'CLIENT'}">客户端模式</option>
+						</select>
+					</div>
+				</div>
+			</div>
+			<div class="col-sm-6">
+				<div class="form-group">
+					<label class="col-sm-4 control-label">测点IP：</label>
+					<div class="col-sm-8">
+						<input id="ip" name="ip" placeholder="" class="form-control " type="text" th:value="${bean.ip}">
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+		<div class="row">
+			<div class="col-sm-6">
+				<div class="form-group">
+					<label class="col-sm-4 control-label">测点端口号：</label>
+					<div class="col-sm-8">
+						<input id="port" name="port" placeholder="" class="form-control " type="number"  th:value="${bean.port}" >
+
+					</div>
+				</div>
+			</div>
+
+
+			<div class="col-sm-6">
+				<div class="form-group">
+					<label class="col-sm-4 control-label">采集间隔(秒)：</label>
+					<div class="col-sm-8">
+						<input id="interval" name="interval" placeholder="" class="form-control " type="number" th:value="${bean.interval}">
+					</div>
+				</div>
+			</div>
+		</div>
+		<h4 class="form-header h4">螺栓配置</h4>
+		<div class="row">
+			<div class="col-sm-12">
+				<button type="button" class="btn btn-white btn-sm" onclick="addRow()"><i class="fa fa-plus"> 增加</i></button>
+				<!--   <button type="button" class="btn btn-white btn-sm" onclick="sub.delRow()"><i class="fa fa-minus"> 删除</i></button>-->
+				<div class="col-sm-12 select-table table-striped">
+					<table id="bootstrap-table"></table>
+				</div>
+			</div>
+		</div>
+	</form>
+</div>
+
+
+<th:block th:include="include :: footer" />
+<th:block th:include="include :: datetimepicker-js" />
+<script th:src="@{/js/jquery.tmpl.js}"></script>
+<script th:inline="javascript">
+	$(function() {
+		// 初始化数据, 可以由后台传过来
+		var data =  [[${bean.channelList}]]
+		var options = {
+			data: data,
+			pagination: false,
+			showSearch: false,
+			showRefresh: false,
+			showToggle: false,
+			showColumns: false,
+			sidePagination: "client",
+			uniqueId: "index",
+			columns: [{
+				checkbox: true
+			},
+				{
+					field: 'index',
+					align: 'center',
+					title: '',
+					formatter: function(value, row, index) {
+
+						var html = $.common.sprintf("<input class='form-control ' type='hidden' name='index' value='"+value+"'>", index, value);
+
+						return html;
+					}
+				},
+				{
+					field: 'address',
+					align: 'center',
+					title: '地址',
+					formatter: function(value, row, index) {
+
+						var html = $.common.sprintf("<input class='form-control goodsName' type='number' name='address' value='"+value+"'>", index, value);
+
+						return html;
+					}
+				},
+				{
+					field: 'name',
+					align: 'center',
+					title: '螺栓位置',
+					formatter: function(value, row, index) {
+
+						var html = $.common.sprintf("<input class='form-control goodsName' type='number' name='name' value='"+value+"'>", index, value);
+
+						return html;
+					}
+				},
+				{
+					field: 'type',
+					align: 'center',
+					title: '螺栓类型',
+					formatter: function(value, row, index) {
+						var header = "  <div>\n" +
+								"    <select class='form-control' name='type'>\n";
+						var body = "";
+
+
+						var innerData =   [[${productList}]]
+						for(var i=0;i<innerData.length;i++){
+							let a = innerData[i];
+							let selected = "";
+							if(a.code=='1001'){
+								selected = "selected"
+							}
+							body = body+"<option "+selected+" value='"+a.code+"'>"+a.description+"</option>"
+						}
+
+
+						var foot = "</select></div>";
+
+
+
+
+						return header+body+foot;
+					}
+				},
+				{
+					field: 'initial',
+					align: 'center',
+					title: '初始值',
+					formatter: function(value, row, index) {
+						var html = $.common.sprintf("<input class='form-control goodsName' type='number' name='initial' value='0' readonly>", index, value);
+						return html;
+					}
+				},
+				{
+					field: 'complementFlag',
+					align: 'center',
+					title: '补码标志',
+					formatter: function(value, row, index) {
+						var html = $.common.sprintf("<input class='form-control goodsName' type='number' name='complementFlag' value='0' readonly>", index, value);
+						return html;
+					}
+				},
+				{
+					field: 'unit',
+					align: 'center',
+					title: '单位',
+					formatter: function(value, row, index) {
+						var html = $.common.sprintf("<input class='form-control goodsName' type='text' name='unit' value='°'>", index, value);
+						return html;
+					}
+				},
+				{
+					title: '操作',
+					align: 'center',
+					formatter: function(value, row, index) {
+						var value = $.common.isNotEmpty(row.index) ? row.index : $.table.serialNumber(index);
+
+						return '<a class="btn btn-danger btn-xs" href="javascript:void(0)" onclick="sub.delRowByIndex(\'' + value + '\')"><i class="fa fa-remove"></i>删除</a>';
+					}
+				}]
+		};
+		$.table.init(options);
+	});
+
+	// $.validator.addMethod("goodsName", function(value, element) {
+	//     return !this.optional(element);
+	// }, "商品名称必填。");
+	//
+	// $.validator.addMethod("goodsWeight", function(value, element) {
+	//     return !this.optional(element) && (value <= 100 && value >= 0);
+	// }, "商品重量长度区间0-100。");
+
+	/* 主子表-提交 */
+	function submitHandler(index, layero){
+		if ($.validate.form()) {
+			var data = $("#form-add").serializeArray();
+
+			// $.operate.saveModal("/bolt/config/add", data);
+			$.operate.save("/bolt/config/add", data);
+		}
+	}
+
+
+
+	function addRow() {
+		var count = $("#" + table.options.id).bootstrapTable('getData').length;
+
+		var row = {
+			index: 0,
+			address: "",
+			name: "",
+			initial: "0",
+			complementFlag:0,
+			unit:"°",
+			type: "1001"
+		}
+		row.index = count;
+		count = count+1;
+		row.name = count;
+		row.address = count;
+
+		sub.addRow(row);
+	}
+	function removeRow(){
+		var ids = $.table.selectColumns("index");
+		if (ids.length == 0) {
+			$.modal.alertWarning("请至少选择一条记录");
+			return;
+		}
+		$("#" + table.options.id).bootstrapTable('remove', {
+			field: 'index',
+			values: ids
+		})
+	}
+	$("#bootstrap-table").on("post-body.bs.table", function (e, args) {
+		$("input[name$='date']").datetimepicker({
+			format: "yyyy-mm-dd",
+			minView: "month",
+			autoclose: true,
+			pickerPosition:'top-right'
+		});
+	});
+</script>
+</body>
+</html>
+
+

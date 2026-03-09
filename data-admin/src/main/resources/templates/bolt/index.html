@@ -1,0 +1,913 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
+    <title>螺栓松动监测</title>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/reset.css}" />
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/scanboard.css}" />
+    <!-- <link rel="stylesheet" type="text/css" href="css/animsition.css" /> -->
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/jquery.shCircleLoader.css}" />
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/bootstrap-grid.min.css}" />
+    <!--  新增样式  -->
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <script src="/js/jquery.min.js" type="text/javascript" charset="utf-8"></script>
+    <script src="/js/moment.js" type="text/javascript" charset="utf-8"></script>
+    <script src="/js/bootstrap.min.js" type="text/javascript" charset="utf-8"></script>
+    <script th:src="@{/ajax/libs/layer/layer.min.js}"></script>
+    <script th:src="@{/ajax/libs/layui/layui.js}"></script>
+    <!--必要样式-->
+    <!--<link rel="stylesheet" th:href="@{/css/bolt/naranja.min.css}">-->
+    <link rel="stylesheet" th:href="@{/css/bolt/demo.css}">
+    <link rel="stylesheet" th:href="@{/css/bolt/dialog.css}">
+    <link rel="stylesheet" th:href="@{/css/bolt/ztree/demo.css}">
+    <link rel="stylesheet" th:href="@{/css/bolt/ztree/zTreeStyle.css}">
+    <script type="text/javascript" th:src="@{/js/jquery.min.js}"></script>
+    <script th:src="@{/js/bolt/FileSaver.js}"></script>
+    <script th:src="@{/js/bolt/jquery.wordexport.js}"></script>
+    <!--    <script type="text/javascript" src="http://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>-->
+    <script type="text/javascript" th:src="@{/js/bolt/jquery.shCircleLoader-min.js}"></script>
+    <script type="text/javascript" th:src="@{/js/bolt/pixi.min.js}"></script>
+    <script type="text/javascript" th:src="@{/js/bolt/viewport.min.js}"></script>
+    <script type="text/javascript" th:src="@{/js/bolt/pixi-filters.js}"></script>
+    <script type="text/javascript" th:src="@{/js/bolt/zTree/jquery.ztree.core.js}"></script>
+
+</head>
+
+<body>
+    <div id="loader"></div>
+    <script type="text/javascript">
+        // 禁用log打印
+        let logbool = 1
+        if (!logbool) {
+            console.log = function () { };
+        }
+        $('#loader').shCircleLoader({
+            color: "#00deff"
+        });
+        $('#loader').remove()
+    </script>
+    <div class="scanboardWp animsition">
+        <!-- 界面顶部标题和按键布局 -->
+        <div id="top">
+            <div class="wp clearfix">
+                <div class="left pageTit">
+                    <!--                    <a class="summaryBtn" href="javascript:;" style="text-decoration: none;white-space:nowrap">风机列表</a>-->
+                    <button id="waveform" style="white-space:nowrap" data-toggle="modal"
+                        data-target="#fanChartModal">历史记录
+                    </button>
+                    <button onclick="" style="white-space:nowrap" id="confirm">初始化</button>
+                    <button id="exported" style="white-space:nowrap">下载源表</button>
+                </div>
+                <div class="center topLogo">
+                    <a><img th:src="@{/img/bolt/logo.png}"></a>
+                </div>
+                <div class="right topBar">
+                    <div class="topTime">时间加载中...</div>
+                    <div class="clearfix" style="display: flex;flex-direction: row;justify-content: flex-end;">
+                        <div class="Fanreport summaryBtn">
+                            <button id="Fanreports"
+                                style="white-space:nowrap;margin-right: 60px;color: yellow;background: url(../../img/bolt/titBg.png);">风机评估</button>
+                        </div>
+                        <div class="company fr">
+                            <h3>河北振创</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--Top End!-->
+        <div id="main">
+            <!-- 系统菜单 -->
+            <div class="content">
+                <div class="ctop">
+                    <!-- 风车 -->
+                    <div class="ltop">
+                        <div class="ltTitle"></div>
+                        <div class="FansTree">
+                            <div class="fanlist">
+                                <ul id="tree" class="fanlistul ztree"
+                                    style="width: 100%;height: 100%;margin-top: 0px;padding: 0 10px;"></ul>
+                            </div>
+                        </div>
+                        <div class="footer"
+                            style="margin: auto;width: 100%;display: flex;flex-direction: column;margin-top: 10%;border-top: 1px solid">
+                            <div class="parli">
+                                &nbsp;&nbsp;松动角度&nbsp;≤&nbsp;5° <span style="color: #00a65a">绿色(安全)</span>
+                            </div>
+                            <div class="parli">
+                                &nbsp; 5°＜松动角度&nbsp;≤&nbsp;40° <span style="color: #9e9d24">黄色(预警)</span>
+                            </div>
+                            <div class="parli">
+                                40°＜松动角度&nbsp;≤&nbsp;360°<span style="color: #9c180f">红色(危险)</span>
+                            </div>
+                            <div class="parli">
+                                风机评估 <span>查看当前风机状态</span>
+                            </div>
+                            <div class="parli">
+                                初始化 <span>螺栓修复后操作</span>
+                            </div>
+                            <div class="parli">
+                                下载源表 <span>保存信息于文件</span>
+                            </div>
+                            <div class="parli">
+                                走势图 <span>单击螺栓查看走势</span>
+                            </div>
+
+                        </div>
+                    </div>
+                    <!-- 螺栓数据可视化 -->
+                    <div class="rtop">
+                    </div>
+                    <div class="rtop3">
+                        <div class="rtop2">
+                        </div>
+                        <div class="reportlist"
+                            style="display: flex;flex-direction: column; width: 100%;height: 100%; z-index: 999;background-color: rgb(2 14 55);position: absolute">
+                            <div class="statistics blk">
+                                <div class="statisticsTitle clk">
+                                    <span class="statistspan">总览</span>
+                                    <span class="statistspan2">(采集仪)</span>
+                                </div>
+                                <div class="statisticsP dlk">
+                                    <p>
+                                    <div class="offCount" style="color: #999;"></div>
+                                    <div class="greenCount" style="color: #24d433;"></div>
+                                    <div class="yellowCount" style="color: #ebee2d;"></div>
+                                    <div class="redCount" style="color: #fa2e0a;"></div>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="leafConclusion blk">
+                                <div class="leafConclusionTitle clk">
+                                    <span>叶片</span>
+                                </div>
+                                <div class="leafConclusionP dlk">
+                                    <p></p>
+                                </div>
+                            </div>
+
+                            <div class="unitConclusion blk">
+                                <div class="unitConclusionTitle clk">
+                                    <span>机组</span>
+                                </div>
+                                <div class="unitConclusionP dlk">
+                                    <p></p>
+                                </div>
+                            </div>
+
+                            <div class="deviceConclusion blk">
+                                <div class="deviceConclusionTitle clk">
+                                    <span>法兰盘</span>
+                                </div>
+                                <div class="deviceConclusionP dlk">
+                                    <p></p>
+                                </div>
+                            </div>
+
+                            <div class="baseConclusion blk">
+                                <div class="baseConclusionTitle clk">
+                                    <span>基础和塔筒</span>
+                                </div>
+                                <div class="baseConclusionP dlk">
+                                    <p></p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="filterbg"></div> -->
+        <div class="popup">
+            <a href="javascript:;" class="popupClose"></a>
+            <div class="summary">
+
+                <div class="summaryBottom">
+
+                    <div class="summaryLine">
+                        <div class="summaryTit">
+                            <div class="summaryTime">
+                                <div class="startTime">
+                                    <input class="startTimeInp" type="datetime-local" step="01" value="">
+                                </div>
+                                <div class="endTime">
+                                    <input class="endTimeInp" type="datetime-local" step="01" value="">
+                                </div>
+                                <button id="chl_search_btn" class="btn btn-primary btn-rounded btn-sm">查询</button>
+                                <button id="chl_init_btn" class="btn btn-primary btn-rounded btn-sm">初始化</button>
+                            </div>
+                            <div class="boltname">
+                                <p id="boltimg"></p>
+                            </div>
+                        </div>
+                        <div id="summaryLine"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!--  历史记录模态框  -->
+    <div class="modal inmodal fade text-center" id="fanChartModal" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg" style="display: inline-block; width: auto;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal"><span
+                            aria-hidden="true">&times;</span><span class="sr-only">Close</span>
+                    </button>
+                    <!-- 窗口标题-->
+                    <h5 class="modal-title" id="completetitle">历史记录</h5>
+                    <!-- 副标题-->
+                    <!--  <small class="font-bold" id="completetitle"></small>-->
+                    <hr />
+                    <div class="form-group">
+
+                        <!--   水平垂直居中display: flex;align-items: center;   justify-content:center;              -->
+                        <div
+                            style="width:1106px;float:left;display: flex;justify-content: center;align-content: center;align-items: baseline;">
+                            <label style="float: left;">聚合</label>
+                            <select id="groupOption" style="float: left;line-height:30px;border: 1px solid #999;">
+                                <option value="">--请选择--</option>
+                                <option value="m">分钟</option>
+                                <option value="h">小时</option>
+                                <option value="d" selected> 天</option>
+                            </select>
+                            <label style="float: left;">&nbsp;&nbsp;&nbsp;&nbsp;日期范围选择:</label>
+                            <input type="text" id="startDateTime"
+                                style="width: 150px;float: left;border: 1px solid #999;"
+                                placeholder="yyyy-MM-dd HH:mm:ss" autocomplete="off">~
+                            <input type="text" id="endDateTime" style="width: 150px;float: left;border: 1px solid #999;"
+                                placeholder="yyyy-MM-dd HH:mm:ss" autocomplete="off">
+                            <button id="groupBtn" class="btn-info" style="margin-left:10px;float: left;">查询</button>
+                            <button id="groupBtnDown" class="btn-success" style="margin-left:10px;float: left;">
+                                下载到文件
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-body">
+                    <!-- 波线图 开始-->
+                    <div id="hostoryCurveChart" style="width:1106px;height:450px;"></div>
+                    <div id="hostoryCurveMessage" style="width:1106px;height:100px;"></div>
+                    <!-- 波线图 结束-->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 星辰旋转动画背景 -->
+    <canvas id="canvas" style="position: absolute;top: 0;left: 0;"></canvas>
+</body>
+<!--<script type="text/javascript" th:src="@{/js/bolt/naranja.js}"></script>-->
+<script th:src="@{/data/js/ry-ui.js?v=4.3.1}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/bg.js}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/fontscroll.js}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/jquery.animsition.js}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/jquery.nicescroll.js}"></script>
+<!--<script type="text/javascript" th:src="@{/js/bolt/echarts.min.js}"></script>-->
+<script src="/js/echarts.min.js" type="text/javascript"></script>
+<script type="text/javascript" th:src="@{/js/bolt/jquery.dialog.js}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/bolt-pl.js}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/bolt-pl-v2.js}"></script>
+
+<script th:src="@{/data/js/common.js}"></script>
+<!-- <script type="text/javascript" src="http://webapi.amap.com/maps?v=1.4.3&key=f8ffe058b8e6f5b05e8ff43ca4207393"></script> -->
+<script th:inline="javascript"> var ctx1 = [[@{/}]]; </script>
+<!--<script type="text/javascript" th:src="@{/js/bolt/index.js}"></script>-->
+<script>
+    let flagMap = new Map();
+    let lastDevice = '0';
+    let lsaddr = ''
+    let lscode = ''
+    // 下载文件数组
+    var downArr = []
+    // 初始化重置
+    var resetCode = ''
+    // 测点拼接名称
+    var deviceName = ''
+    // 环形布局
+    // var dotLeft = $(".beforeBolt").width() / 2.5;
+    // //中心点纵坐标
+    // var dotTop = $(".atferBolt").height() / 2.8;
+    //起始角度
+    var stard = 0;
+    //半径
+    // var radius = $(".atferBolt").height() / 3;
+    //每一个BOX对应的角度;
+    var avd = 360 / $(".Bolt").length + stard;
+
+    function getFont(treeId, node) {
+        return node.font ? node.font : {};
+    }
+
+    function onTreeClick(event, treeId, treeNode, clickFlag) {
+        console.log('event', event);
+        console.log('treeId:', treeId);
+        console.log('treeNode', treeNode);
+        console.log('treeNode.getParentNode', treeNode.getParentNode());
+        console.log('clickFlag', clickFlag);
+        var deviceCode = treeNode.deviceCode
+        resetCode = treeNode.deviceCode
+        if (deviceCode) {
+            console.log(deviceCode)
+            firstval = deviceCode
+            console.log(typeof (deviceCode))
+            getlist(deviceCode)
+            fanword2(deviceCode)
+
+        }
+        if (treeNode.level == 0) {
+            downArr = []
+            let twoChildelist = treeNode.children
+            for (let i = 0; i < twoChildelist.length; i++) {
+                let threeChildelist = twoChildelist[i].children
+                for (let j = 0; j < threeChildelist.length; j++) {
+                    downArr.push(treeNode.name + '_' + twoChildelist[i].name + '_' + threeChildelist[j].name)
+                }
+            }
+        } else if (treeNode.level == 1) {
+            downArr = []
+            let parentName = treeNode.getParentNode().name
+            let twoChildelist = treeNode.children
+            console.log(treeNode.id);
+            fanword(treeNode.id)
+            for (let i = 0; i < twoChildelist.length; i++) {
+                downArr.push(parentName + '_' + treeNode.name + '_' + twoChildelist[i].name)
+            }
+        }
+    }
+
+    var setting = {
+        data: {
+            simpleData: {
+                enable: true
+            }
+        },
+        callback: {
+            onClick: onTreeClick
+        },
+        view: {
+            fontCss: getFont,
+            nameIsHTML: true
+        }
+    };
+    //建立一个空树
+    $.fn.zTree.init($(".fanlistul"), setting, []);
+
+    function getlist(val) {
+
+        $.ajax({
+            url: ctx1 + 'guohua/bolt/getList',
+            type: 'get',
+            data: {
+                deviceCode: val
+            },
+            success: function (resd) {
+                let res = resd.data;
+                console.log(resd);
+                if ('deviceCode' in resd) {
+                    deviceCode = resd.deviceCode
+                    resetCode = deviceCode
+
+
+                    getFanList(resetCode)
+                }
+               if(lastDevice!==deviceCode&&lastDevice!=='0'){
+                   // 删除当前页面元素
+                    removeAllSprite();
+
+                    flagMap.delete(deviceCode)
+                }
+                lastDevice = deviceCode;
+
+
+                deviceName = resd.deviceName
+                $('.ltTitle').text(deviceName);
+                $('.ltTitle').attr('title', deviceName);
+                downArr = [deviceName]
+
+                 if(flagMap.get(deviceCode)==null){
+
+                     initBolt(res)
+                     flagMap.set(deviceCode,deviceCode);
+                 }else{
+
+                     updateBolt(res)
+                 }
+
+                boltBar(res)
+
+
+            }
+        })
+
+    }
+
+    // 测点编码名称
+    let deviceCode = ''
+    //初始化
+    // getlist(val);
+    getlist(resetCode);
+
+    fanword()
+    //2分钟刷新一次
+    setInterval(
+        function () {
+            getlist(resetCode)
+
+            getFanList(resetCode)
+        }
+        , 1000 * 20);
+
+
+    //点击触发下载源表
+    $('#exported').on('click', function () {
+        window.parent.$.modal.confirm("确定下载吗？", function () {
+            takeScreenshot();
+        });
+
+    })
+
+    //点击弹出历史记录
+    var hostoryChart;
+    $('#waveform').on('click', function () {
+        onDatetimelayui();
+        bolt_hostoryCurve_echarts();
+    });
+
+    // 确认框：标题+提示语+描述文本+确认+取消
+    $('#confirm').click(function () {
+        $.sendConfirm({
+            title: '初始化操作确认提示',
+            msg: '请检查螺栓松动问题已修复，该项操作不可复位。',
+            desc: '是否初始化角度初始值？',
+            button: {
+                confirm: '确认',
+                cancel: '取消'
+            },
+            onConfirm: function () {
+                let eventobj = deviceCode
+                resetCode = deviceCode;
+                $.get(ctx1 + 'guohua/bolt/reset',
+                    {
+                        deviceCode: resetCode
+                    },
+                    function (data, status) {
+                        getFanList(resetCode);
+                        getlist(eventobj);
+                    });
+            },
+            onCancel: function () {
+            },
+            onClose: function () {
+            }
+        });
+    });
+
+    //   生成列表
+    $(".reportlist").hide()
+    $(".fanlist").width($('.FansTree').width())
+    $(".fanlist").height($('.FansTree').height())
+    $(".reportlist").width($('.rtop3').width())
+    $(".reportlist").height($('.rtop3').height())
+
+
+    function fanword(parm, num) {
+        $.get(ctx1 + 'guohua/bolt/getFanStatus',
+            {
+                fanId: parm,
+            },
+            function (data) {
+                console.log(data);
+                $('.statistspan2').html('(采集仪)')
+
+                function reword(parm) {
+                    let test = parm
+                    // 将test字符串的内容/n替换成<br>标签
+                    let test2 = test.replace(/\n/g, "</br>");
+                    return test2
+                }
+                if (data.conclusion.leafConclusion.desc != null) {
+                    $('.statistspan').html('总览——' + data.statistic.name)
+                    $('.greenCount').html('安全：' + data.statistic.greenCount + '台')
+                    $('.offCount').html('离线：' + data.statistic.offCount + '台')
+                    $('.yellowCount').html('预警：' + data.statistic.yellowCount + '台')
+                    $('.redCount').html('危险：' + data.statistic.redCount + '台')
+                    $('.leafConclusionP').html(reword(data.conclusion.leafConclusion.desc))
+                    $('.deviceConclusionP').html(reword(data.conclusion.deviceConclusion.desc))
+                    $('.unitConclusionP').html(reword(data.conclusion.unitConclusion.desc))
+                    $('.baseConclusionP').html(reword(data.conclusion.baseConclusion.desc))
+                    if (data.conclusion.leafConclusion.status == '安全') {
+                        $('.leafConclusionP').css('color', 'green')
+                    } else {
+                        $('.leafConclusionP').css('color', 'red')
+                    }
+                    if (data.conclusion.deviceConclusion.status == '安全') {
+                        $('.deviceConclusionP').css('color', 'green')
+                    } else {
+                        $('.deviceConclusionP').css('color', 'red')
+                    }
+                    if (data.conclusion.unitConclusion.status == '安全') {
+                        $('.unitConclusionP').css('color', 'green')
+                    } else {
+                        $('.unitConclusionP').css('color', 'red')
+                    }
+                    if (data.conclusion.baseConclusion.status == '安全') {
+                        $('.baseConclusionP').css('color', 'green')
+                    } else {
+                        $('.baseConclusionP').css('color', 'red')
+                    }
+                }
+            });
+    }
+    function fanword2(parm) {
+        $.get(ctx1 + 'guohua/bolt/getFanStatus',
+            {
+                deviceCode: parm,
+            },
+            function (data) {
+                console.log(data);
+                $('.statistspan2').html('(螺栓)')
+                function reword(parm) {
+                    let test = parm
+                    // 将test字符串的内容/n替换成<br>标签
+                    let test2 = test.replace(/\n/g, "</br>");
+                    return test2
+                }
+                // if (data.conclusion.leafConclusion.desc != null) {
+                $('.statistspan').html('总览——' + data.statistic.name)
+                $('.greenCount').html('安全：' + data.statistic.greenCount + '台')
+                $('.offCount').html('离线：' + data.statistic.offCount + '台')
+                $('.yellowCount').html('预警：' + data.statistic.yellowCount + '台')
+                $('.redCount').html('危险：' + data.statistic.redCount + '台')
+                $('.leafConclusionP').html(reword(data.conclusion.leafConclusion.desc))
+                $('.deviceConclusionP').html(reword(data.conclusion.deviceConclusion.desc))
+                $('.unitConclusionP').html(reword(data.conclusion.unitConclusion.desc))
+                $('.baseConclusionP').html(reword(data.conclusion.baseConclusion.desc))
+                if (data.conclusion.leafConclusion.status == '安全') {
+                    $('.leafConclusionP').css('color', 'green')
+                } else {
+                    $('.leafConclusionP').css('color', 'red')
+                }
+                if (data.conclusion.deviceConclusion.status == '安全') {
+                    $('.deviceConclusionP').css('color', 'green')
+                } else {
+                    $('.deviceConclusionP').css('color', 'red')
+                }
+                if (data.conclusion.unitConclusion.status == '安全') {
+                    $('.unitConclusionP').css('color', 'green')
+                } else {
+                    $('.unitConclusionP').css('color', 'red')
+                }
+                if (data.conclusion.baseConclusion.status == '安全') {
+                    $('.baseConclusionP').css('color', 'green')
+                } else {
+                    $('.baseConclusionP').css('color', 'red')
+                }
+                // }
+            });
+    }
+
+    // 树形结构接口调用 ********************************
+
+    // 节点展开状态
+    let openstatus
+
+    function getFanList(resetCode) {
+
+
+        //todo 暂时注释
+        $.post(ctx1 + 'bolt/fan/tree',
+            {
+            },
+            function (data) {
+                if (data.code == 0) {
+
+                    var zTrees = $.fn.zTree.getZTreeObj("tree");
+                    zTrees.destroy();
+                    $.fn.zTree.init($(".fanlistul"), setting, data.data);
+                   let   rootList =    data.data;
+                   rootList.forEach(function (root) {
+                       console.log(root)
+                   })
+                    console.log(zTrees);
+                    zTrees.selectNode(zTrees.getNodeByParam("deviceCode", resetCode));
+                }
+            });
+    }
+
+
+
+    $('#Fanreports').on('click', function () {
+        $(".reportlist").toggle(500)
+
+
+    })
+    $(document).on('click', '.abc', function (e) {
+        var eventobj = e.currentTarget.innerHTML
+        getlist(eventobj);
+        $(".fanlist").hide(500)
+    })
+    $("#groupBtn").on('click', function () {
+        // let startTime = $("#startDateTime").val();
+        // let endTime = $("#endDateTime").val();
+        // let groupOption = $("#groupOption option:selected").val();
+        // 刷新图表
+        bolt_hostoryCurve_echarts();
+        // console.log(startTime,endTime,groupOption);
+
+    })
+    //下载文件
+    $("#groupBtnDown").on('click', function () {
+        //
+        // $.modal.confirm("确定下载吗？", function () {
+        // console.log(window.parent.$.modal);
+        window.parent.$.modal.loading("正在导出数据，请稍候...");
+        postDownLoadFile({
+            url: 'bolt/download',
+            method: 'post',
+            data: {
+                table_name: deviceName,
+                startTime: $("#startDateTime").val(),
+                endTime: $("#endDateTime").val(),
+                groupOption: $("#groupOption option:selected").val(),
+                deviceCode
+            }
+
+        });
+
+        window.parent.$.modal.closeLoading();
+        // });
+    });
+
+    // 时间选择器有变化时触发
+    function onDatetimelayui() {
+        // <!-- laydate时间选择器 -->
+        layui.use('laydate', function () {
+            var laydate = layui.laydate;
+            var start = laydate.render({
+                elem: '#startDateTime'
+                , type: 'datetime'
+                , format: 'yyyy/MM/dd HH:mm:ss'
+                , ready: function (date) {//设置默认值,选择日期不选择时分秒时的默认值
+                    this.dateTime.hours = '00';
+                    this.dateTime.minutes = '00';
+                    this.dateTime.seconds = '00';
+                }
+                , done: function (value, date, endDate) {
+                    end.config.min = {
+                        year: date.year,
+                        month: date.month - 1,
+                        date: date.date,
+                        hours: date.hours,
+                        minutes: date.minutes,
+                        seconds: date.seconds
+                    }; //开始日选好后，重置结束日的最小日期
+                }
+            })
+            var end = laydate.render({
+                elem: '#endDateTime'
+                , type: 'datetime'
+                , format: 'yyyy/MM/dd HH:mm:ss'
+                , done: function (value, date, endDate) {
+                    start.config.max = {
+                        year: date.year,
+                        month: date.month - 1,
+                        date: date.date,
+                        hours: date.hours,
+                        minutes: date.minutes,
+                        seconds: date.seconds
+                    }; //结束日选好后，重置开始日的最大日期
+                }
+            });
+        });
+
+    }
+
+    //指定modal2的历史峰值曲线图表的配置项和数据
+    function bolt_hostoryCurve_echarts(tableName) {
+
+        // tableName = $("#project_name", parent.document).toString() + "_" + $('.ltTitle').text()+"_螺栓";
+        // console.log($.config);
+        // tableName = $.config.project + "_" + deviceName;
+        tableName = deviceName;
+        // console.log(tableName);
+        let xAxisData = [], hostorySeries = [], hostoryOption;
+        // 初始化图表l
+        if (hostoryChart) {
+            xAxisData = [];
+            hostorySeries = [];
+            hostoryChart.clear();
+        }
+        hostoryChart = echarts.init(document.getElementById('hostoryCurveChart'), 'dark');
+        // console.log(hostoryChart);
+        $.ajax({
+            url: "bolt/hostoryCurve",
+            type: "POST",
+            data: {
+                table_name: tableName,
+                startTime: $("#startDateTime").val(),
+                endTime: $("#endDateTime").val(),
+                groupOption: $("#groupOption option:selected").val(),
+                deviceCode
+                // table_name: '国华东台风电场_44号主风机振动_振动'
+                // pageSize: 9999,
+                // pageNum: pageNum
+            },
+            async: false,
+            success: function (resultMap) {
+                let list = resultMap.data;
+                // console.log(list);
+                let seriesdataList = [], nameList = [];
+                // 验证数据是否为空
+                if (list.length > 0) {
+                    // 重置图表样式
+                    $('#hostoryCurveChart').show();
+                    $('#hostoryCurveMessage').html("").hide();
+                    // 准备二位数组数据占位
+                    let rowKey = Object.keys(list[0]);
+                    for (let i = 0; i < (rowKey.length - 1); i++) {
+                        seriesdataList[i] = [];
+                        nameList[i] = rowKey[i + 1];
+                    }
+
+                    //处理数据；
+                    for (let i = 0; i < list.length; i++) {
+                        let rowValue = Object.values(list[i]);
+                        // console.log('=========第' + i + '行：' + row);
+                        // 获取x轴
+                        xAxisData[i] = rowValue[0];
+                        for (let c = 1; c < rowValue.length; c++) {//32
+                            let cell = rowValue[c];
+                            // console.log(c - 1 + "组(32):" + i + "条(1千):" + cell);
+                            seriesdataList[c - 1][i] = cell;
+                        }
+                    }
+                    // ================开始处理历史峰值曲线图表。
+                    for (let i = 0; i < seriesdataList.length; i++) {
+                        // console.log(seriesdataList.length);
+                        hostorySeries.push({
+                            name: nameList[i],
+                            type: 'line',
+                            symbol: "none",// 去掉小圆点
+                            // itemStyle: {normal: {color: '#fa6304', label: {show: !0, position: "top"}}},
+                            itemStyle: {
+                                normal: {
+                                    lineStyle: {
+                                        width: 0.5// 0.1的线条是非常细的了
+                                    }
+                                }
+                            },
+                            data: seriesdataList[i]
+                        });
+                    }
+                    // console.log("时间" + xAxisData);
+                    // console.log("第一条" + seriesdataList[0]);
+                    // console.log("最后一条" + seriesdataList[seriesdataList.length - 1]);
+                    // return;
+
+                    hostoryOption = {
+                        // title: {
+                        //     text: 'Stacked Line'
+                        // },
+                        tooltip: {//鼠标悬浮窗设置
+                            trigger: 'axis',
+                            confine: true,
+                            textStyle: {
+                                // color:'#000000',//字体颜色
+                                fontSize: 8//字体大小
+                            }
+                        },
+                        legend: { //颜色提示
+                            // data: ['Email', 'Union Ads', 'Video Ads', 'Direct', 'Search Engine']
+                            show: true,
+                            data: nameList
+                        },
+                        grid: {
+                            left: '7%',
+                            right: '2%',
+                            bottom: '22%'
+                        },
+                        xAxis: {
+                            type: 'category',
+                            boundaryGap: false,
+                            axisLabel: {
+                                rotate: 50,//展示斜角度
+                                textStyle: {
+                                    color: "#82ffe6" //X轴文字颜色
+                                }
+                            },
+                            data: xAxisData
+                        },
+                        yAxis: {
+                            axisLabel: {
+                                show: true,
+                                textStyle: {
+                                    color: "#ebf8ac" //y轴文字颜色
+                                }
+                            },
+                            scale: true,//y轴数据自适应
+                        },
+                        toolbox: {
+                            right: 10,
+                            feature: {
+                                dataZoom: {
+                                    yAxisIndex: 'none'
+                                },
+                                magicType: {//动态类型切换'line', 'bar', 'stack'
+                                    type: ['line', 'bar']
+                                },
+                                // restore: {},还原按钮
+                                saveAsImage: {}
+                            }
+                        },
+                        dataZoom: [
+                            {
+                                startValue: 0
+                            },
+                            {
+                                type: 'inside'
+                            }
+                        ],
+                        series: hostorySeries
+                    };
+                    // 装载数据图表并监听窗口变化
+                    hostoryChart.setOption(hostoryOption);
+                    window.addEventListener('resize', hostoryChart.resize);
+                } else {
+                    $('#hostoryCurveChart').hide();
+                    $('#hostoryCurveMessage').html('<h1>该测点[' + tableName + ']表不存在或者无数据!</h1>').show();
+                }
+            }
+        });
+    }
+
+    //下载源表处理函数
+    function takeScreenshot() {
+        //debugger;
+        //全部风机excel数据打包下载，传所有风机名称
+        let fanNameArr = downArr;
+        // let $fanList = $('div.abc');
+        // console.log($fanList);
+        // $.each($fanList, function (index, element) {
+        //     // alert($(element).text());
+        //     // console.log($(element).text())
+        //     fanNameArr.push($(element).text());
+        // });
+        console.log(fanNameArr);
+        postDownLoadFile({
+            url: 'bolt/downloadAllList',
+            method: 'post',
+            data: {
+                //table_name: $.config.project + "_" + $('.ltTitle').text(),
+                table_names: fanNameArr,
+                deviceCode
+            }
+        });
+    }
+
+    // 让风电的自动滚动隐藏
+    $("#autoScroll", parent.document).hide();
+
+    // 初始化单个螺栓
+    $("#chl_init_btn").click(function () {
+        // console.log(lscode, lsaddr);
+        $.sendConfirm({
+            title: '初始化操作确认提示',
+            msg: '请检查螺栓松动问题已修复，该项操作不可复位。',
+            desc: '是否初始化角度初始值？',
+            button: {
+                confirm: '确认',
+                cancel: '取消'
+            },
+            onConfirm: function () {
+                let eventobj = deviceCode
+                resetCode = deviceCode;
+                $.get(ctx1 + 'guohua/bolt/reset',
+                    {
+                        deviceCode: lscode,
+                        address: lsaddr
+                    },
+                    function (data, status) {
+                        getFanList(resetCode);
+                        console.log('reset',resetCode);
+                        getlist(eventobj);
+                    });
+            },
+            onCancel: function () {
+            },
+            onClose: function () {
+            }
+        });
+    })
+    let canvasTest = document.createElement('canvas');
+
+</script>
+
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>登录[结构安全监测与地震监测平台]</title>
+    <meta name="description" content="河北振创结构安全监测与地震监测平台">
+    <link href="../static/css/bootstrap.min.css" th:href="@{/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link href="../static/css/font-awesome.min.css" th:href="@{/css/font-awesome.min.css}" rel="stylesheet"/>
+    <link href="../static/css/style.css" th:href="@{/css/style.css}" rel="stylesheet"/>
+    <link href="../static/css/login.min.css" th:href="@{/css/login.min.css}" rel="stylesheet"/>
+    <link href="../static/data/css/ry-ui.css" th:href="@{/data/css/ry-ui.css?v=4.3.1}" rel="stylesheet"/>
+    <!-- 360浏览器急速模式 -->
+    <meta name="renderer" content="webkit">
+    <!-- 避免IE使用兼容模式 -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="shortcut icon" href="../static/favicon.ico" th:href="@{favicon.ico}"/>
+    <style type="text/css">
+        label.error {
+            position: inherit;
+        }
+
+        b {
+            font-size: 16px;
+            /*color: #FFD700;*/
+            font-family: Verdana;
+        }
+
+        p {
+            color: #FFDF00;
+            font-size: 15px;
+            text-indent: 2em; /*缩进两字符*/
+        }
+    </style>
+
+    <script>
+        if (window.top !== window.self) {
+            alert('未登录或登录超时。请重新登录');
+            window.top.location = window.location
+        }
+    </script>
+</head>
+<body class="signin">
+<div class="signinpanel">
+    <div class="row">
+        <!--        style="background: rgba(255, 255, 255, .2);"-->
+        <div class="col-sm-7">
+            <div class="signin-info">
+                <div class="logopanel m-b">
+                    <h1>
+                        <img alt="[ 振创电子 ]" src="/img/zcdzlogo-notext.png" th:src="@{/img/zcdzlogo-notext.png}">河北振创电子
+                        <img alt="[ 腾晟桥康 ]" src="../static/data.png" th:src="@{/data.png}">腾晟桥康
+                    </h1>
+                </div>
+                <div class="m-b">
+                    <h2>欢迎使用 <strong style="color: #FF8C00;">结构安全监测与地震监测平台</strong></h2><br>
+                    <p>
+                        <b>河北振创电子科技有限公司</b>是一家由中国地震局专家创立的科技成果转化企业，注册资本为<b>1.2亿</b>的高新技术企业；主要业务为<b>工程结构安全监测系统及地震监测</b>系统的研发、生产、销售及现场技术服务。
+
+                    </p>
+                    <p>公司总部位于<b>北京东燕郊经济开发区</b>，与<b>上海大学</b>合作成立了<b>《物联网传感器研发中心》</b>；在北京成立了子公司<b>《北京腾晟桥康科技有限公司》</b>;在成都成立了子公司<b>《科猫仪器科技有限公司》</b>；分别在<b>长沙、杭州</b>成立了<b>分公司</b>；在<b>江苏南通、广东阳江、山东济南、越南</b>成立了办事处，专门用于现场技术服务支持。
+                    </p>
+                    <!--                <p>集研发、生产、销售于一体，是由<b>若干从事地震监测、结构安全监测技术研究与系统研发的科研专家</b>，构成强大的技术团队，其中聘请了中国地震局工程力学研究所多名专家长期担任公司的<b>高级技术顾问</b>-->
+                    <!--                    ，同时聘请了长期从事<b>风电安全监测技术</b>的知名专家担任公司的高级技术顾问。-->
+                    <!--                </p>-->
+                    <!--                <p> 在<b>江苏盐城、广东阳江、四川成都</b>设立了<b>分支机构</b>。其产品有<b>水坝与斜坡强震动监测系统、微震监测系统、风机基础与塔筒安全监测系统、桥梁健康监测系统、爆破振动安全监测系统、古建筑与楼房安全监测系统、机械与城市轨道振动监测系统</b>等。-->
+                    <p>我们的产品被广泛用于<b>海上风电场、陆上风电场、桥梁、水坝、古建筑物、爆破、斜坡、机械、城市轨道等重大工程的安全监测</b>。截止到目前，已经拥有<b>4家分支机构、500位合作伙伴、80个服务项目</b>。
+                    </p>
+                    <p>
+                        <b>当前版本：</b>v1.2.2
+                    </p>
+                    <!--
+                    <ul class="m-b">
+                        <li><i class="fa fa-arrow-circle-o-right m-r-xs"></i> SpringBoot</li>
+                        <li><i class="fa fa-arrow-circle-o-right m-r-xs"></i> Mybatis</li>
+                        <li><i class="fa fa-arrow-circle-o-right m-r-xs"></i> Shiro</li>
+                        <li><i class="fa fa-arrow-circle-o-right m-r-xs"></i> Thymeleaf</li>
+                        <li><i class="fa fa-arrow-circle-o-right m-r-xs"></i> Bootstrap</li>
+                    </ul>
+                    -->
+<!--                    <strong th:if="${@config.getKey('sys.account.registerUser')}">还没有账号？ <a-->
+<!--                            th:href="@{/register}">立即注册&raquo;</a></strong>-->
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-5">
+            <form id="signupForm" autocomplete="off"><br>
+                <h4 class="no-margins" style="color: #0e0e0e">登录：</h4>
+                <p class="m-t-md">感谢您使用[结构安全监测与地震监测平台]</p><br>
+                <input type="text" name="username" class="form-control uname" placeholder="用户名" value=""/>
+                <input type="password" name="password" class="form-control pword" placeholder="密码" value=""/>
+                <div class="row m-t" th:if="${captchaEnabled==true}">
+                    <div class="col-xs-6">
+                        <input type="text" name="validateCode" class="form-control code" placeholder="验证码"
+                               maxlength="5"/>
+                    </div>
+                    <div class="col-xs-6">
+                        <a href="javascript:void(0);" title="点击更换验证码">
+                            <img th:src="@{captcha/captchaImage(type=${captchaType})}" class="imgcode" width="85%"/>
+                        </a>
+                    </div>
+                </div>
+                <br>
+                <div class="checkbox-custom" th:classappend="${captchaEnabled==false} ? 'm-t'">
+                    <input type="checkbox" id="rememberme" name="rememberme"> <label for="rememberme">记住我</label>
+                </div>
+                <!-- 判断配置为风电客户时，不显示监测类型为地震的相关功能-->
+                <div th:hidden="${monitortype_flg=='1'}" class="'m-t'" style="float:right;margin-top: 15px;">
+                    <label class="fa fa-mail-forward" style="color: yellow">选择监测类型：</label>
+                    <input type="radio" value="1" name="monitortype" th:checked="${monitortype_flg=='1'}">风电
+                    <input type="radio" value="0" name="monitortype" th:checked="${monitortype_flg=='0'}">地震
+                </div>
+                <br><br>
+                <button class="btn btn-success btn-block" id="btnSubmit" data-loading="正在验证登录，请稍后...">登录</button>
+                <br>
+            </form>
+        </div>
+    </div>
+    <div class="signup-footer">
+        <div class="pull-left">
+            &copy; 2022 All Rights Reserved. ZhenChuang & TengShengQiaoKang <br>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript"> var ctx = [[@{/}]]; var captchaType = [[${captchaType}]]; </script>
+<!-- 全局js -->
+<script src="../static/js/jquery.min.js" th:src="@{/js/jquery.min.js}"></script>
+<script src="../static/js/bootstrap.min.js" th:src="@{/js/bootstrap.min.js}"></script>
+<!-- 验证插件 -->
+<script src="../static/ajax/libs/validate/jquery.validate.min.js"
+        th:src="@{/ajax/libs/validate/jquery.validate.min.js}"></script>
+<script src="../static/ajax/libs/validate/messages_zh.min.js"
+        th:src="@{/ajax/libs/validate/messages_zh.min.js}"></script>
+<script src="../static/ajax/libs/layer/layer.min.js" th:src="@{/ajax/libs/layer/layer.min.js}"></script>
+<script src="../static/ajax/libs/blockUI/jquery.blockUI.js" th:src="@{/ajax/libs/blockUI/jquery.blockUI.js}"></script>
+<script src="../static/data/js/ry-ui.js" th:src="@{/data/js/ry-ui.js?v=4.3.1}"></script>
+<script src="../static/data/login.js" th:src="@{/data/login.js}"></script>
+</body>
+</html>

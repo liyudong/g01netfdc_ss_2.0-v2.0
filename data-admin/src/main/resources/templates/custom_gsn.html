@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no,maximum-scale=1, width=device-width" />
+    <link rel="shortcut icon" href="../favicon.ico">
+    <th:block th:include="include :: header('强震地图')" />
+    <!-- ui布局插件 -->
+    <th:block th:include="include :: layout-latest-css" />
+    <script src="/js/jquery.min.js" type="text/javascript"></script>
+    <script src="/js/mqtt.min.js" type="text/javascript"></script>
+    <script src="/js/custom_mqtt.js" type="text/javascript"></script>
+    <script src="/js/echarts.min.js" type="text/javascript"></script>
+    <script th:src="@{/ajax/libs/layer/layer.min.js}"></script>
+    <!--    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet"/>-->
+    <link rel="stylesheet" href="/baidu.Bmap/gsn_custom_baidu_map.css">
+    <link rel="stylesheet" href="/js/daterangepicker/css/daterangepicker.css">
+    <link rel="stylesheet" href="/js/select2/select2.min.css">
+    <!--    样式设计   -->
+    <style type="text/css">
+        /*边框动画*/
+        @keyframes animated-border {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+            }
+
+            100% {
+                box-shadow: 0 0 0 5px rgb(215, 245, 217);
+            }
+        }
+
+        /*台网筛选数据的条件样式*/
+        .toolbartd {
+            /*padding: 0.2em 0.2em 0.2em 0.2em;*/
+            padding-left: 5px;
+        }
+
+        div {
+            /*设置所有div为圆角*/
+            border-radius: 10px;
+            padding: 0px 0px 0px 0px;
+        }
+
+
+        /*设置等高*/
+        .flex {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /*设置每个格子边框线和背景*/
+        .col-sm-6 {
+            /*max-height: 500px;*/
+            display: flex;
+            flex-wrap: wrap;
+            padding: 5px 5px 5px 5px;
+            background-color: #faebe1;
+            border: 1px dashed teal;
+
+            animation: animated-border 1.5s infinite;
+            /*调用动画*/
+        }
+
+        /*地图框架样式*/
+        .carousel-active {
+            width: 100%;
+            height: 100%;
+            /*max-height: 790px;*/
+            /*min-height: 440px;*/
+            position: relative;
+        }
+    </style>
+</head>
+
+<body class="gray-bg">
+
+    <!--左侧部分-->
+    <!--<div class="ui-layout-west">-->
+    <!--    -->
+
+    <div class="container-fluid">
+        <div class="row-fluid flex">
+            <!-- 1组左侧地图-->
+            <div class="col-sm-6">
+
+                <div id="baidu" class="carousel-active">
+                    <!--                <div id="btn" class="pos-a" alt="全屏">全屏</div>-->
+                </div>
+            </div>
+            <!-- 1组右侧轮播统计表-->
+            <div class="col-sm-6">
+                <div class="tabs-container" style="width: 100%;">
+                    <ul class="nav nav-pills">
+                        <li class="active">
+                            <a data-toggle="tab" href="#tab-1" aria-expanded="true">
+                                局部台站信息</a>
+                        </li>
+                        <li class="">
+                            <a data-toggle="tab" href="#tab-2" aria-expanded="false">
+                                微震信息事件</a>
+                        </li>
+                        <li class="">
+                            <a data-toggle="tab" href="#tab-3" aria-expanded="false">
+                                强震烈度图</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div id="tab-1" class="tab-pane active">
+                            <!--        1、局部台站信息-->
+                            <div class="select-table table-striped">
+                                <table id="gsnlist-table" style="word-break:break-all; word-wrap:break-all;"
+                                    data-live-search="false">
+                                </table>
+                            </div>
+                            <!--         -->
+                        </div>
+                        <div id="tab-2" class="tab-pane">
+                            <!--        1、微震信息列表信息-->
+                            <div class="select-table table-striped">
+                                <table id="microseismic-table" style="word-break:break-all; word-wrap:break-all;"
+                                    data-live-search="false">
+                                </table>
+                            </div>
+                            <!--         -->
+                        </div>
+                        <div id="tab-3" class="tab-pane">
+                            <!--        1、微震信息列表信息-->
+                            <div class="select-table table-striped">
+                                <table id="qiangzhen-table" style="word-break:break-all; word-wrap:break-all;"
+                                    data-live-search="false">
+                                </table>
+                            </div>
+                            <!--         -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+    <!--1实时波形模态窗口-->
+    <!--用 display: inline-block；-->
+    <!--父节点用 text-center 样式居中；-->
+    <!--重置宽度 width: auto-->
+    <div class="modal inmodal fade text-center" id="fanChartModal" role="dialog" aria-hidden="true"
+        data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" style="display: inline-block; width: auto;">
+            <div class="modal-content">
+                <div class="modal-header" style="height: 80px;">
+                    <button type="button" class="close" data-dismiss="modal"><span
+                            aria-hidden="true">&times;</span><span class="sr-only">Close</span>
+                    </button>
+                    <!-- 窗口标题-->
+                    <h5 class="modal-title" id="completetitle"></h5>
+                </div>
+
+                <div class="modal-body">
+                    <!-- 波线图 开始-->
+                    <div id="passageway" style="width:1106px;height:300px;"></div>
+                    <!-- 波线图 结束-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--2历史峰值曲线模态窗口-->
+    <div class="modal inmodal fade text-center" id="hostoryCurveModal" role="dialog" aria-hidden="true"
+        data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" style="display: inline-block; width: auto;">
+            <div class="modal-content">
+                <div class="modal-header" style="height: 80px;">
+                    <button type="button" class="close" data-dismiss="modal"><span
+                            aria-hidden="true">&times;</span><span class="sr-only">Close</span>
+                    </button>
+                    <!-- 窗口标题-->
+                    <h5 class="modal-title" id="hostoryCurveTitle"></h5>
+                </div>
+
+                <div class="modal-body" style="padding-top: 0px;">
+                    <!-- 曲线图 开始-->
+                    <div id="hostoryCurveChart" style="width:1106px;height:450px;"></div>
+                    <div id="hostoryCurveMessage" style="width:1106px;height:100px;"></div>
+                    <!-- 曲线图 结束-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--3历史触发事件模态窗口-->
+    <div class="modal inmodal fade text-center" id="qiangzhenModal" role="dialog" aria-hidden="true"
+        data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" style="display: inline-block; width: auto;">
+            <div class="modal-content">
+                <div class="modal-header" style="height: 80px;">
+                    <button type="button" class="close" data-dismiss="modal"><span
+                            aria-hidden="true">&times;</span><span class="sr-only">Close</span>
+                    </button>
+                    <!-- 窗口标题-->
+                    <h5 class="modal-title" id="qiangzhenTitle"></h5>
+                </div>
+
+                <div class="modal-body" style="padding-top: 0px;">
+                    <!-- qiangzhen表 开始  style="max-width:100%;table-layout: fixed;word-break:break-all; word-wrap:break-all;"-->
+                    <table id="qiangzhenModalTable" style="word-break:break-all; word-wrap:break-all;"
+                        data-live-search="false">
+                    </table>
+                    <!-- qiangzhen表 结束-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--3-3历史触发事件单条数据详细表-->
+    <div class="modal inmodal fade text-center" style="z-index: 1300;" id="qiangzhenDetailTableList" role="dialog"
+        aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" style="display: inline-block; width: auto;">
+            <div class="modal-content">
+                <div class="modal-header" style="height: 80px;margin-top: 0;padding-top: 5px;">
+                    <button type="button" class="close" data-dismiss="modal"><span
+                            aria-hidden="true">&times;</span><span class="sr-only">Close</span>
+                    </button>
+                    <!-- 窗口标题-->
+                    <h3 class="modal-title" id="qiangzhenDetailListTitle"></h3>
+                    <!-- <h3 id="qiangzhenDetailTableFilepath"></h3> -->
+                </div>
+
+                <div class="modal-body" style="padding-top: 0px;">
+                    <!-- qiangzhen表 开始-->
+                    <table id="checkqiangzhenlist" style="word-break:break-all; word-wrap:break-all;text-align: left;"
+                        data-live-search="false"></table>
+                    <!-- qiangzhen表 结束-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--3-1历史触发事件单条数据详细波形-->
+    <div class="modal inmodal fade text-center" style="z-index: 1400;" id="qiangzhenDetailEchartsModal" role="dialog"
+        aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" style="display: inline-block; width: auto;">
+            <div class="modal-content">
+                <div class="modal-header" style="height: 80px;margin-top: 0;padding-top: 5px;">
+                    <button type="button" class="close" data-dismiss="modal"><span
+                            aria-hidden="true">&times;</span><span class="sr-only">Close</span>
+                    </button>
+                    <!-- 窗口标题-->
+                    <h5 class="modal-title" id="qiangzhenDetailEchartsTitle"></h5>
+                    <h3 id="qiangzhenDetailEchartsFilepath"></h3>
+                </div>
+
+                <div id="microEchartsList" class="modal-body" style="padding-top: 0px;">
+                    <!-- 曲线图 开始-->
+                    <!-- <div id="qiangzhenDetailEcharts" style="width:1106px;height:420px;"></div>-->
+                    <div id="qiangzhenDetailEchartsMSG" style="width:1106px;height:100px;"></div>
+                    <!-- 曲线图 结束-->
+                    <!-- qiangzhen表 开始-->
+                    <!-- qiangzhen表 结束-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!--3-2历史触发事件单条数据详细表-->
+    <div class="modal inmodal fade text-center" style="z-index: 1500;" id="qiangzhenDetailTableModal" role="dialog"
+        aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" style="display: inline-block; width: auto;">
+            <div class="modal-content">
+                <div class="modal-header" style="height: 80px;margin-top: 0;padding-top: 5px;">
+                    <button type="button" class="close" data-dismiss="modal"><span
+                            aria-hidden="true">&times;</span><span class="sr-only">Close</span>
+                    </button>
+                    <!-- 窗口标题-->
+                    <h5 class="modal-title" id="qiangzhenDetailTableTitle"></h5>
+                    <h3 id="qiangzhenDetailTableFilepath"></h3>
+                </div>
+
+                <div class="modal-body" style="padding-top: 0px;">
+                    <!-- qiangzhen表 开始-->
+                    <table id="qiangzhenDetailTable" style="word-break:break-all; word-wrap:break-all;"
+                        data-live-search="false"></table>
+                    <!-- qiangzhen表 结束-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+</body>
+
+</html>
+<!--JS部分-->
+<th:block th:include="include :: footer" />
+<!--<th:block th:include="include :: layout-latest-js"/>-->
+<!--<script src="/js/bootstrap.min.js" type="text/javascript"-->
+<!--        charset="utf-8"></script>-->
+<script src="/js/purple-passion.js" type="text/javascript" charset="utf-8"></script>
+<script type="text/javascript" src="/baidu.Bmap/gsn_custom_baidu_map.js"></script>
+<script type="text/javascript" src="/js/daterangepicker/js/daterangepicker.min.js"></script>
+<script type="text/javascript" src="/js/daterangepicker/js/zh-cn.js"></script>
+<!--<script type="text/javascript" src="/baidu.Bmap/api.map.baidu.webgl.js"></script>-->
+<script type="text/javascript"
+    src="https://api.map.baidu.com/api?v=1.0&type=webgl&ak=FhrSUFomGMnXbvKphEOfGdTeYIYEa8HR"></script>
+<script type="text/javascript" src="/js/select2/select2.min.js"></script>
+<!--<script type="text/javascript" src="https://api.map.baidu.com/library/TextIconOverlay/1.2/src/TextIconOverlay_min.js"></script>-->
+<!--<script type="text/javascript" src="https://api.map.baidu.com/library/MarkerClusterer/1.2/src/MarkerClusterer_min.js"></script>-->
+<script th:inline="javascript" charset=“GBK”>
+    // 公共配置参数
+    let publicConfigMap;
+    // 忽略提供的值并不是被识别的RFC822或ISO格式的警告信息设置
+    moment.suppressDeprecationWarnings = true;
+    // 准备好echarts图标模型；
+    let hostoryChart, xAxisData = [], hostorySeries = [], hostoryOption;
+    let fanEchart, fanOption, fan_xAxisData = [];
+    // alert(document.documentElement.clientHeight );
+    // $(".carousel-active").minHeight=document.documentElement.clientHeight-20;
+    // $(".carousel-active").maxHeight=document.documentElement.clientHeight-20;
+    // // console.log(window.screen.height);
+    // 处理像素决定列表显示行数；
+    let pixel_P = 5;
+    let map_height = document.documentElement.clientHeight - 28;
+    // alert(map_height);
+    if (window.screen.height >= 1080) {
+        pixel_P = 7;
+    }
+    // 固定地图的最小高度
+    $("#baidu").css({ minHeight: map_height });
+    // 创建Map实例,设置地图允许的最小 {minZoom: 5, maxZoom: 15}/大级别，级别越大越清晰，越能看到细节
+    let map = new BMapGL.Map("baidu", { maxZoom: 14 });
+    // 保存局部台站信息。
+    let mapData, topicArr = [], microMapData = [], local_station = [],
+        local_station_level_color = ['#02fcfc', '#fc9604', '#fc036a'];
+
+    /**
+     *微震信息事件 
+    */
+    let local_stations = []
+    let local_station_data = []
+    //局部台站信息数据显示table
+    function gsnlisttable() {
+        local_station = new Map();
+        local_station_data = new Map()
+        $.table.init({
+            id: "gsnlist-table",//div标签id
+            // contentType: 'application/json;charset=utf-8',
+            url: "/system/gsn/gsnlist",
+            // toolbar: "gsntoolbar",//工具栏标签id
+            showSearch: false,
+            // cache: false, //是否使用缓存
+            pagination: true, //是否分页
+            striped: true,      //是否显示行间隔色
+            showExport: true,// 是否支持导出文件
+            // exportDataType: "all",
+            // showFullscreen: true, // 是否显示全屏按钮
+            sidePagination: 'client', //server:服务器端分页|client：前端分页
+            pageSize: pixel_P,// 默认显示每页的记录行数
+            showRefresh: false,//是否显示刷新按钮
+            showToggle: false,//是否显示列表切换按钮
+            // modalName: "用户",
+            exportOptions: {
+                ignoreColumn: [7],  //忽略某一列的索引
+                fileName: '局部台站信息配置', //文件名称设置
+                // worksheetName: 'Sheet1', //表格工作区名称
+            },
+            columns: [{
+                checkbox: true,
+                visible: false
+            },
+            {
+                field: 'device_name',
+                title: '测点名称'
+            },
+            {
+                field: 'device_longitude',
+                title: '经度(度)'
+            },
+            {
+                field: 'device_latitude',
+                title: '纬度(度)'
+            },
+            {
+                field: 'device_altitude',
+                title: '海拔(米)'
+            },
+            {
+                field: 'threshold',
+                title: '触发阈值',
+                sortable: true
+            },
+            {
+                field: 'mqtt_topic',
+                title: '订阅Topic'
+            },
+            {
+                field: 'device_describe',
+                title: '测点描述'
+            }
+                ,
+            {
+                title: '操作',
+                align: 'center',
+                formatter: function (value, row, index) {
+                    let rowMap = {
+                        'device_latitude': row.device_latitude,
+                        'device_longitude': row.device_longitude,
+                        'mqtt_topic': row.mqtt_topic,
+                    };
+                    local_station.set(row.device_name, rowMap)
+                    return '<button class="btn btn-success btn-sm" style="width:76px;height: 20px;padding: 0px;"' +
+                        'onclick="javascript:showChartModal(1,\'' + row.device_name + '\');">历史峰值曲线</button>' +
+                        '<div style="height: 1px;"></div>' +
+                        '<button class="btn btn-primary btn-sm" style="width:76px;height: 20px;padding: 0px;"' +
+                        'onclick="javascript:showChartModal(2,\'' + row.device_name + '\');">历史触发事件</button>';
+                }
+            }
+            ],
+            // showColumns: true,
+            // pageSize: 25,//默认显示25条
+            queryParams: function (pms) {
+                // // console.log("------load事件-------");
+                // // console.log(pms);
+                // $.extend(pms, gsnQueryParam);
+                return pms;
+            },
+            responseHandler: function (res) {
+                let data = res.rows
+                data.forEach((item, index) => {
+                    let rowMap = {
+                        'device_latitude': item.device_latitude,
+                        'device_longitude': item.device_longitude,
+                    };
+                    local_station_data.set(item.device_name, rowMap)
+                })
+                // local_station_data = res.rows
+                // console.log('local_station_data', local_station_data);
+            },
+            onLoadSuccess: function (data) {
+                // 调用地图
+                mapData = data;
+                Bmap_container(data);
+            },
+            onLoadError: function () {
+                return "数据加载失败！";
+            }
+        });
+        // 添加标题
+        $("#tab-1").find(".fixed-table-toolbar").append("<h1 style='margin-top: 0;'>局部台站信息</h1>");
+    }
+
+    //微震信息事件显示table
+    function microseismiclisttable(tableId, tableTime) {
+        $.table.destroy(tableId);
+        local_stations = new Map()
+        $.table.init({
+            id: tableId,//div标签id
+            // contentType: 'application/json;charset=utf-8',
+            url: "/system/gsn/microseismiclist",
+            // exportUrl: "/common/download",
+            // modalName: "微震信息事件详细数据",
+            toolbar: "gsntoolbar",//工具栏标签id
+            showSearch: false,
+            // cache: false, //是否使用缓存
+            pagination: true, //是否分页
+            striped: true,      //是否显示行间隔色
+            showExport: true,// 是否支持导出文件
+            // exportDataType: "all",
+            // showFullscreen: true, // 是否显示全屏按钮
+            sidePagination: 'client', //server:服务器端分页|client：前端分页
+            pageSize: pixel_P,// 默认显示每页的记录行数
+            showRefresh: true,
+            showToggle: true,
+            // modalName: "用户",
+            exportOptions: {
+                ignoreColumn: [7],  //忽略某一列的索引
+                fileName: '微震信息事件', //文件名称设置
+                // worksheetName: '数据表', //表格工作区名称
+            },
+            columns: [{
+                checkbox: true,
+                visible: true
+            },
+            {
+                field: 'happen_time',
+                title: '创建时间',
+                sortable: true
+            },
+            {
+                field: 'longitude',
+                title: '经度'
+            },
+            {
+                field: 'latitude',
+                title: '纬度'
+                // visible: false
+            },
+            {
+                field: 'altitude',
+                title: '海拔'
+            },
+            {
+                field: 'depth',
+                title: '震源深度(千米)',
+                sortable: true
+            },
+            {
+                field: 'level',
+                title: '震级(M)',
+                sortable: true
+            },
+            {
+                field: 'filepath',
+                title: '数据文件地址'
+            },
+            {
+                title: '操作',
+                align: 'center',
+                formatter: function (value, row, index) {
+                    let rowMap = {
+                        'latitude': row.latitude,
+                        'longitude': row.longitude,
+                        // 'mqtt_topic': row.mqtt_topic,
+                    };
+                    local_stations.set(row.filepath, rowMap)
+                    let filepath = row.filepath.replaceAll('\\', '\\\\');
+                    return '<div><button class="btn btn-primary btn-sm" style="width:30px;height: 20px;padding: 0px;" data-toggle="modal" data-target="#qiangzhenDetailEchartsModal" '
+                        + 'data-devicename="详细信息" data-filepath="' + row.filepath + '" data-btnflag ="table">示波</button>'
+                        + '<div style="height: 1px;"></div>'
+                        + '<button class="btn btn-warning btn-sm" style="width:30px;height: 20px;padding: 0px;" onclick="commonDownload(\'' + filepath + '\')">下载</button></div>'
+                    // + '<div style="height: 1px;"></div>'
+                    // + '<button class="btn btn-primary btn-sm" style="width:30px;height: 20px;padding: 0px;" data-toggle="modal" data-btnflag ="table">定位</button>';
+                }
+            }
+            ],
+            // showColumns: true,
+            // pageSize: 25,//默认显示25条
+            queryParams: function (pms) {
+                // // console.log("------load事件-------");
+                // // console.log(pms);
+                // $.extend(pms, gsnQueryParam);
+                return pms;
+            },
+            onCheck: function (row) {
+                let rowStations = local_stations.get(row.filepath);
+
+                let levelParam = getlocal_station_level_param(row);
+
+                let latitude = rowStations.latitude
+                let longitude = rowStations.longitude
+                latitude = Number(latitude.slice(1, -1))
+                longitude = Number(longitude.slice(1, -1))
+                let initPoint = new BMapGL.Point(latitude, longitude);
+                // let circle = active_circle(map, initPoint, 40, '#1c7ac7', 10, 1);
+                let circle = icon_label(map, initPoint);
+                // let circle = active_icon(map, initPoint);
+                map.removeOverlay($(rowStations).attr(rowStations.latitude + rowStations.longitude));
+                $(rowStations).attr(rowStations.latitude + rowStations.longitude, circle);
+            },
+            onUncheck: function (row) {
+                //1、处理把相同测点的数据选中状态改变并更新
+                // updateRow(tableId, row.filepath);
+                // 2、处理地图中的选中状态标识
+                let rowStations = local_stations.get(row.filepath);
+                let levelParam = getlocal_station_level_param(row);
+                // 取消选中项并清除map中的圆点
+                let circle = $(rowStations).attr(rowStations.latitude + rowStations.longitude);
+                map.removeOverlay(circle);
+                $(rowStations).removeAttr(rowStations.latitude + rowStations.longitude);
+
+                // map.removeOverlay($(rowStations).attr(rowStations.latitude+rowStations.longitude));
+                // // console.log(map);
+                // $(rowStations).removeAttr(rowStations.latitude+rowStations.longitude);
+            },
+            onCheckAll: function (rows) {
+                for (let i = 0; i < rows.length; i++) {
+                    let row = rows[i];
+                    let rowStations = local_stations.get(row.filepath);
+                    // // console.log(rowStations);
+                    let levelParam = getlocal_station_level_param(row);
+                    let latitude = rowStations.latitude
+                    let longitude = rowStations.longitude
+                    latitude = Number(latitude.slice(1, -1))
+                    longitude = Number(longitude.slice(1, -1))
+                    let initPoint = new BMapGL.Point(latitude, longitude);
+                    // let circle = active_circle(map, initPoint, 40, '#1c7ac7', 10, 1);
+                    let circle = icon_label(map, initPoint);
+                    // let circle = active_icon(map, initPoint);
+                    map.removeOverlay($(rowStations).attr(rowStations.latitude + rowStations.longitude));
+                    $(rowStations).attr(rowStations.latitude + rowStations.longitude, circle);
+                    // let circle = active_circle(map, initPoint, levelParam.radius, levelParam.color, 0.5, 1);
+                    // $(rowStation).attr(rowStation.mqtt_topic + levelParam.level, circle);
+                }
+            },
+            onUncheckAll: function (rowsAfter, rowsBefore) {
+                // // console.log(rowsAfter)
+                // // console.log(rowsBefore)
+                for (let i = 0; i < rowsBefore.length; i++) {
+                    let row = rowsBefore[i];
+                    this.onUncheck(row);
+                }
+            },
+            onLoadSuccess: function (data) {
+                // // console.log(data);
+                let happenTime10 = [];
+                // 获取地震台网的发震时间集合
+                let timeList = micro_shockToMapGL();
+                for (let i = 0; i < data.length; i++) {
+                    //microMapData[i].happen_time = "";
+                    let happen_time = moment(new Date(data[i].happen_time)).format("YYYY-MM-DD HH:mm:ss");
+                    // // console.log("=============================================================");
+                    for (let t = 0; t < timeList.length; t++) {
+                        let timeStr = moment(new Date(timeList[t])).format("YYYY-MM-DD HH:mm:ss");
+                        // 不是同一天就进行下次查找；
+                        if (moment(happen_time).diff(timeStr, 'days') !== 0) {
+                            continue;
+                        }
+                        // 合适国家地震台网事件，核实在10分组以内的属于微震时间。
+                        let minutes = moment(happen_time).diff(timeStr, 'minutes');
+                        if (minutes <= 10 && minutes >= -10) {
+                            // // console.log(data[i].happen_time+"————"+timeStr+"————"+minutes);
+                            happenTime10[i] = data[i];
+                            // // console.log(happenTime10);
+                            break;
+                        }
+                    }
+                }
+                // 向地图添加数据
+                microMapData = happenTime10;
+                addMicroShockPointList(map, happenTime10);
+                // // console.log(microMapData);
+            },
+            onLoadError: function () {
+                return "数据加载失败！";
+            },
+            responseHandler: function (res) {
+                let data = res
+                if (tableTime != undefined) {
+                    let str = tableTime
+                    let strarr = str.split('-')
+                    let startTime = strarr[0] + '/' + strarr[1] + '/' + strarr[2]
+                    let endTime = strarr[3] + '/' + strarr[4] + '/' + strarr[5]
+                    startTime = new Date(startTime)
+                    endTime = new Date(endTime)
+
+                    // res = {code:0,msg:null,rows: arr,total:arr.length}
+                    // res.rows = arr
+                    let arr = []
+                    let arrtime = []
+                    data.rows.forEach((item, i) => {
+                        let itemTime = new Date(item.happen_time)
+                        if (startTime < itemTime && itemTime < endTime) {
+                            arrtime.push(item.time)
+                            arr.push(item)
+                        }
+                    });
+                    data.rows = arr
+                    res = data
+                    // 数据返回成功先执行一遍清空选中操作
+                    let rows = $('#' + tableId).bootstrapTable('getSelections');
+                    for (let i = 0; i < rows.length; i++) {
+                        this.onUncheck(rows[i]);
+                    }
+                    return res
+                } else {
+                    return res
+                }
+            },
+        });
+        // 添加标题
+        let tableDiv = $("#tab-2").find(".fixed-table-toolbar").append("<h1 style='margin-top: 0;'>微震信息事件</h1>");
+        let divSty = 'style="display: flex;"';
+        tableDiv.css({ "margin": '0' })
+        tableDiv.append('<div ' + divSty + '><h1 style="margin: 0;">' +
+            '<input style="background: #edeeef;border: 1px solid #bdcad7;width: 300px;" id="timeparme" class="form-control" name="datetimev" type="text">'
+        );
+        if (tableTime != undefined) {
+            let str = tableTime
+            let strarr = str.split('-')
+            let startTime = strarr[0] + '/' + strarr[1] + '/' + strarr[2]
+            let endTime = strarr[3] + '/' + strarr[4] + '/' + strarr[5]
+            twoTimev(startTime, endTime)
+        } else {
+            twoTimev()
+        }
+    }
+
+    //获取地震台网的发震时间集合
+    function micro_shockToMapGL() {
+        let timeList;
+        $.ajax({
+            url: "/system/gsn/microshockbytimelist",
+            type: "POST",
+            data: {},
+            async: false,
+            success: function (rsList) {
+                // // console.log(rsList.data);
+                // let minutes = moment("2022/03/26 21:43:35").diff(moment(rsList.data[0]), 'minutes');
+                // // console.log("相差" + minutes);
+                timeList = rsList.data;
+            }
+        });
+        return timeList;
+    }
+
+    // 处理地图-3D版本
+    function Bmap_container(pointList) {
+        // map.resetSize();
+        // map.setTilt(73);
+        map.enableScrollWheelZoom(true);//开启鼠标滚轮缩放
+        // map.addControl(new BMapGL.OverviewMapControl());//添加缩略地图
+        map.addControl(new BMapGL.MapTypeControl({
+            id: [BMAP_EARTH_MAP, BMAP_NORMAL_MAP],
+            anchor: BMAP_ANCHOR_TOP_LEFT,
+            offset: new BMapGL.Size(20, 10)
+        }));//添加地图类型
+        // map.addControl(new BMapGL.NavigationControl3D({
+        //     anchor: BMAP_ANCHOR_TOP_LEFT,
+        //     offset: new BMapGL.Size(80, 10)
+        // }));
+        // activeMaker();// 重写maker方法构造自定义图标
+
+        // addMarker(map, 103.858192, 35.889536);//添加单个标注点
+        if (pointList.length > 0) {
+            addMakersList(map, pointList, 1);//添加多个标注点
+            let x = Number(pointList[0].device_longitude);
+            let y = Number(pointList[0].device_latitude);
+            let initPoint = new BMapGL.Point(x, y);
+            map.centerAndZoom(initPoint, 12);//设置中心点坐标
+
+        } else {
+            map.centerAndZoom(new BMapGL.Point(103.858192, 35.889536), 5);//设置默认中心点坐标
+        }
+        // $(".BMap_Marker.BMap_noprint").append();
+        // marker.setAnimation(BMAP_ANIMATION_BOUNCE); //标注跳动的动画
+        map.setMapStyleV2({ styleJson: mapStyleJson });// 使用自定义图片工具
+        // map.setMapStyleV2({styleId: '243db4636f6363baec8e5ee6ac82c5cf'});
+        // 1、通过JavaScript的prototype属性继承于BMapGL.Control
+        ZoomControl.prototype = new BMapGL.Control();
+
+        // 2、自定义控件必须实现initialize方法，并且将控件的DOM元素返回，在本方法中创建个div元素作为控件的容器，并将其添加到地图容器中
+        let myZoomCtrl = active_div();
+
+        // 3、添加到地图当中
+        map.addControl(myZoomCtrl);
+        map.addEventListener("zoomend", function () {
+            //这里根据缩放显示和隐藏文本
+            let currentZoom = this.getZoom();
+            // // console.log(currentZoom);
+            $('span.my-maptip').parent()[currentZoom <= 11 ? 'hide' : 'show']();
+            $('span.my-maptip').parent().css("font-size", 12 - currentZoom + ' !important');
+            // // console.log($('span.my-maptip'));
+        });
+        // 隐藏刷新控件
+        // $('.check_refresh_btn').hide();
+        //最后设定显示地图的混合模式
+        // map.setMapType(BMAP_HYBRID_MAP); //设置地图类型
+        map.setMapType(BMAP_EARTH_MAP);// 设置地图类型为地球模式
+        // active_tileLayer(map);//添加自定义图层
+
+
+    }
+
+    // 实时波形-"show.bs.modal"当模态框 show 实例方法被调用之后，此事件被立即触发。
+    $('#fanChartModal').on("show.bs.modal", function (e) {
+        // onDatetimelayui();
+        let title = $(this).attr('data-devicename');
+        let topic = $(this).attr('data-topic');
+        $('#completetitle').text("实时波形图信息[测点:" + title + "]    [Topic:" + topic + "]");
+        // 初始化图表l
+        // if (fanEchart) {
+        //     fanEchart.clear();
+        // }
+        fanEchart = echarts.init(document.getElementById('passageway'), 'dark');
+        fanOption = {
+            tooltip: {//鼠标悬浮窗设置
+                trigger: 'axis',
+                confine: true,
+                textStyle: {
+                    // color:'#000000',//字体颜色
+                    fontSize: 8//字体大小
+                }
+            },
+            legend: { //颜色提示
+                // data: ['Email', 'Union Ads', 'Video Ads', 'Direct', 'Search Engine']
+                show: true,
+                data: []
+            },
+            grid: {
+                left: '7%',
+                right: '2%',
+                bottom: '22%'
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                axisLabel: {
+                    rotate: 50,//展示斜角度
+                    textStyle: {
+                        color: "#82ffe6" //X轴文字颜色
+                    }
+                },
+                data: fan_xAxisData
+            },
+            yAxis: {
+                axisLabel: {
+                    show: true,
+                    textStyle: {
+                        color: "#ebf8ac" //y轴文字颜色
+                    }
+                },
+                scale: true,//y轴数据自适应
+            },
+            toolbox: {
+                right: 10,
+                feature: {
+                    dataZoom: {
+                        yAxisIndex: 'none'
+                    },
+                    magicType: {//动态类型切换'line', 'bar', 'stack'
+                        type: ['line']
+                    },
+                    // restore: {},还原按钮
+                    saveAsImage: {}
+                }
+            },
+            dataZoom: [
+                {
+                    startValue: 0
+                },
+                {
+                    type: 'inside'
+                }
+            ],
+            series: []
+        };
+        fanEchart.setOption(fanOption);
+        // 模态框加载初始化定义中部图表和参数
+        // 监听topic数据
+        registerMessage(topic);
+    })
+
+    // 监听modal的hidden，当modal关闭时，即把数据清除
+    $('#fanChartModal').on('hidden.bs.modal', function (e) {
+        // let topic = "CDLG_0_D";
+        // 页面隐藏是取消订阅
+        // unsubscribe(topic);
+        // 隐藏时清楚图表；
+        fanEchart.clear();
+
+    });
+
+    // 处理订阅数据渲染图标
+    function initFanEchatrData(project) {
+        // $.modal.loading("正在渲染图形，请稍候...");
+        // 收到消息： data.payloadString
+        // detailNameList=[],detail_xAxisData=[],detailSeries;
+        // 清空数据；
+        let fanSeries = [];
+        // 准备数据
+        let chlist = project.channel;
+        let fanNameList = [];
+        // 填充第一个图表的各个通大道数据
+        for (let i = 0; i < chlist.length; i++) {
+            fanNameList[i] = "通道" + (i + 1);
+            fanSeries.push({
+                name: fanNameList[i],
+                type: 'line',
+                symbol: "none",// 去掉小圆点
+                // itemStyle: {normal: {color: '#fa6304', label: {show: !0, position: "top"}}},
+                itemStyle: {
+                    normal: {
+                        lineStyle: {
+                            width: 0.5// 0.1的线条是非常细的了
+                        }
+                    }
+                },
+                data: chlist[i].data
+            });
+        }
+        // 存放计算采样率数组
+        let data_long = parseInt(project.data_long);
+        // 填充x轴的数组
+        let xAxisArr = Array.from({ length: data_long }, (v, k) => "第" + (++k) + "个");
+        // // console.log(fanSeries);
+        fanOption.legend.data = fanNameList; // 存放通道说明标记
+        fanOption.series = fanSeries;
+        fanOption.xAxis.data = xAxisArr; // 存放X轴标记数组
+        fanEchart.setOption(fanOption);
+        // // console.log(fanOption);
+        // $.modal.closeLoading();
+    }
+
+    //指定modal2的历史峰值曲线图表的配置项和数据
+    function hostoryCurve_echarts(tableName) {
+        // 初始化图表l
+        if (hostoryChart) {
+            xAxisData = [];
+            hostorySeries = [];
+            hostoryChart.clear();
+        }
+        hostoryChart = echarts.init(document.getElementById('hostoryCurveChart'), 'dark');
+        // // console.log(hostoryChart);
+        $.ajax({
+            url: "/system/gsn/hostoryCurve",
+            type: "POST",
+            data: {
+                table_name: tableName
+                // table_name: '国华东台风电场_44号主风机振动_振动'
+                // pageSize: 9999,
+                // pageNum: pageNum
+            },
+            async: false,
+            success: function (resultMap) {
+                let list = resultMap.data;
+                // // console.log(list);
+                let seriesdataList = [], nameList = [];
+                // 验证数据是否为空
+                if (list.length > 0) {
+                    // 重置图表样式
+                    $('#hostoryCurveChart').show();
+                    $('#hostoryCurveMessage').html("").hide();
+                    // 准备二位数组数据占位
+                    let rowKey = Object.keys(list[0]);
+                    for (let i = 0; i < (rowKey.length - 1); i++) {
+                        seriesdataList[i] = [];
+                        nameList[i] = rowKey[i + 1];
+                    }
+
+                    //处理数据；
+                    for (let i = 0; i < list.length; i++) {
+                        let rowValue = Object.values(list[i]);
+                        // // console.log('=========第' + i + '行：' + row);
+                        // 获取x轴
+                        xAxisData[i] = rowValue[0];
+                        for (let c = 1; c < rowValue.length; c++) {//32
+                            let cell = rowValue[c];
+                            // // console.log(c - 1 + "组(32):" + i + "条(1千):" + cell);
+                            seriesdataList[c - 1][i] = cell;
+                        }
+                    }
+                    // ================开始处理历史峰值曲线图表。
+                    for (let i = 0; i < seriesdataList.length; i++) {
+                        // // console.log(seriesdataList.length);
+                        hostorySeries.push({
+                            name: nameList[i],
+                            type: 'line',
+                            symbol: "none",// 去掉小圆点
+                            // itemStyle: {normal: {color: '#fa6304', label: {show: !0, position: "top"}}},
+                            itemStyle: {
+                                normal: {
+                                    lineStyle: {
+                                        width: 0.5// 0.1的线条是非常细的了
+                                    }
+                                }
+                            },
+                            data: seriesdataList[i]
+                        });
+                    }
+                    // // console.log("时间" + xAxisData);
+                    // // console.log("第一条" + seriesdataList[0]);
+                    // // console.log("最后一条" + seriesdataList[seriesdataList.length - 1]);
+                    // return;
+
+                    hostoryOption = {
+                        // title: {
+                        //     text: 'Stacked Line'
+                        // },
+                        tooltip: {//鼠标悬浮窗设置
+                            trigger: 'axis',
+                            confine: true,
+                            textStyle: {
+                                // color:'#000000',//字体颜色
+                                fontSize: 8//字体大小
+                            }
+                        },
+                        legend: { //颜色提示
+                            // data: ['Email', 'Union Ads', 'Video Ads', 'Direct', 'Search Engine']
+                            show: true,
+                            data: nameList
+                        },
+                        grid: {
+                            left: '7%',
+                            right: '2%',
+                            bottom: '22%'
+                        },
+                        xAxis: {
+                            type: 'category',
+                            boundaryGap: false,
+                            axisLabel: {
+                                rotate: 50,//展示斜角度
+                                textStyle: {
+                                    color: "#82ffe6" //X轴文字颜色
+                                }
+                            },
+                            data: xAxisData
+                        },
+                        yAxis: {
+                            axisLabel: {
+                                show: true,
+                                textStyle: {
+                                    color: "#ebf8ac" //y轴文字颜色
+                                }
+                            },
+                            scale: true,//y轴数据自适应
+                        },
+                        toolbox: {
+                            right: 10,
+                            feature: {
+                                dataZoom: {
+                                    yAxisIndex: 'none'
+                                },
+                                magicType: {//动态类型切换'line', 'bar', 'stack'
+                                    type: ['line', 'bar']
+                                },
+                                // restore: {},还原按钮
+                                saveAsImage: {}
+                            }
+                        },
+                        dataZoom: [
+                            {
+                                startValue: 0
+                            },
+                            {
+                                type: 'inside'
+                            }
+                        ],
+                        series: hostorySeries
+                    };
+                    // 装载数据图表并监听窗口变化
+                    hostoryChart.setOption(hostoryOption);
+                    window.addEventListener('resize', hostoryChart.resize);
+                } else {
+                    $('#hostoryCurveChart').hide();
+                    $('#hostoryCurveMessage').html('<h1>该测点[' + tableName + ']数据表不存在!</h1>').show();
+                }
+            }
+        });
+
+    }
+
+
+
+
+    // 强震事件数据
+    function localqiangzhentables(title, tableId, tableTime) {
+        $.table.destroy(tableId);
+        $.table.init({
+            id: tableId,
+            url: "/system/gsn/qiangzhentableByOne",
+            // url: "/system/gsn/qiangzhentable",
+            showSearch: false,
+            // search: true,
+            pageSize: 6,
+            showFilterControl: false,
+            pagination: true, //是否分页
+            striped: true,      //是否显示行间隔色
+            showExport: title,// 是否支持导出文件
+            sidePagination: 'client', //server:服务器端分页|client：前端分页
+            showRefresh: true,
+            // maintainMetaData:true,//使用getSelections达到获取全部选中效果
+            showToggle: title,
+            detailView: !title, //1，开启详情视树形图模式
+            // smartDisplay:true,// 会自动根据网页容器高度计算出pageSize和pageList的值
+            // pageSize:12,
+            detailFormatter: function detailFormatter(index, row) { //2，定义详情显示函数
+                let html = [];
+                // // $.each(row, function (key, value) {
+                html.push('<p style="text-indent: 5em;"><b>各方向最大速度g:</b>&nbsp;[' + row.max_acceleration + ']</p>')
+                html.push('<p style="text-indent: 5em;"><b>各方向最大振动速度厘米每秒:</b>[' + row.max_vibration_velocity + ']</p>')
+                html.push('<p style="text-indent: 5em;"><b>各方向最大位移mm:</b>[' + row.max_displacement + ']</p>')
+                html.push('<p style="text-indent: 5em;"><b>数据文件路径:</b>[' + row.filepath.replaceAll("\\", "/") + ']</p>')
+                html.push('<p style="text-indent: 5em;"><b>高级报告路径:</b>[' + row.advanced_report_path.replaceAll("\\", "/") + ']</p>')
+                // });
+                // return html.join('');
+                return html;
+            },
+            showColumns: true,
+            // exportDataType:'basic',
+            exportOptions: {
+                // ignoreColumn: !title ? [0, 1, 8, 9] : [8, 9],  //忽略某一列的索引
+                ignoreColumn: [8, 9, 10],  //忽略某一列的索引
+                fileName: !title ? 'qiangzhen数据表' : title + '_qiangzhen数据表', //文件名称设置
+                // worksheetName: '数据表', //表格工作区名称
+            },
+
+            columns: [
+                //     {
+                //     checkbox: false,
+                //     visible: !title,
+                // },
+                {
+                    field: 'name', formatter: function (value) {
+                        // // console.log(value);
+                        return value.substring(value.indexOf('_') + 1);//截取项目名称
+                    },
+                    // width: '200px',
+                    align: 'left',
+                    title: '监测仪或测点编号'
+                },
+                {
+                    field: 'time',
+                    title: '时间',
+                    // width: '150px',
+                    align: 'left',
+                    sortable: true,
+
+                    // filter: true,
+                    // filterControl: "slider",
+                    // filterControlOptions: {
+                    //     min: 0,
+                    //     max: 1000,
+                    //     step: 10,
+                    //     tooltip: "always",
+                    //     precision: 0,
+                    //     id: "priceSlider"
+                    // }
+                },
+                {
+                    field: 'intensity',
+                    title: '烈度值度',
+                    // width: '100px',
+                    align: 'left',
+                    sortable: true,
+                    cellStyle: function (value, row, index) {//改变当前单元格的颜色
+                        let color = getlocal_station_level_param(row).color;
+                        return { css: { "color": color } };
+                    },
+                },
+                {
+                    field: 'max_acceleration',
+                    title: '各方向最大速度g',
+                    // width: '210px',
+                    align: 'left',
+                    visible: title,
+                },
+                {
+                    field: 'max_vibration_velocity',
+                    title: '各方向最大振动速度厘米每秒',
+                    // width: '210px',
+                    align: 'left',
+                    visible: title
+                },
+                {
+                    field: 'max_displacement',
+                    title: '各方向最大位移mm',
+                    // width: '210px',
+                    align: 'left',
+                    visible: title
+                },
+                {
+                    field: 'safety_assessment_level',
+                    title: '安全评估等级',
+                    // width: '200px',
+                    align: 'left',
+                    sortable: true
+                },
+                {
+                    field: 'filepath',
+                    title: '数据文件路径',
+                    // width: '210px',
+                    align: 'left',
+                    visible: title
+                },
+                {
+                    field: 'advanced_report_path',
+                    title: '高级报告路径',
+                    // width: '250px',
+                    align: 'left',
+                    visible: title,
+                },
+                {
+                    title: '操作',
+                    align: 'center',
+                    // width: '70px',
+                    formatter: function (value, row, index) {
+                        //οnclick="qiangzhenDetailEcharts(\'' + value + '\',' + row + '\',' + index + '\')"
+                        return '<div style="display: flex;"> <button class="btn btn-primary btn-sm" style="width:36px;height: 20px;padding: 0px;" data-toggle="modal" data-target="#qiangzhenDetailEchartsModal" ' +
+                            'data-devicename="' + row.name + '" data-filepath="' + row.filepath.replaceAll("\\", "/") + '" data-btnflag ="qiangzhentable">示波</button>&nbsp;'
+                            + '<button class="btn btn-warning btn-sm" style="width:36px;height: 20px;padding: 0px;"  data-toggle="modal" data-target="#qiangzhenDetailTableModal" '
+                            + 'data-devicename="' + row.name + '" data-filepath="' + row.filepath.replaceAll("\\", "/") + '" data-btnFlag ="table">查看</button></div><div style="height: 1px;"></div>'
+                            + '<div style="display: flex;"><button class="btn btn-success btn-sm" style="width:76px;height: 20px;padding: 0px;"   aria-label="下载高级报告" title="下载报告"  ' +
+                            'onclick="commonDownload(\'' + row.advanced_report_path.replaceAll("\\", "/") + '\',\'txt\')">下载高级报告</button></div>';
+                    }
+                },
+            ],
+            queryParams: function (params) {
+                let titleparams = { 'name': title };
+                return $.extend(params, titleparams);
+            },
+            onLoadSuccess: function (data) {
+                if (!title) {
+                    // // console.log(publicConfigMap);
+                    setTimeout(function () {
+                        let exportBtn = $('<button class="btn btn-default btn-outline" type="button" aria-label="下载" title="下载" ' +
+                            'onclick="commonDownload(\'' + publicConfigMap.qiangzhen_table_path + '\',\'txt\')"><i class="glyphicon glyphicon-export icon-share"></i> </button>');
+                        // // console.log(exportBtn);
+                        $('#qiangzhenDetailTableList > div > div.modal-content > div.modal-body > div.bootstrap-table.bootstrap3 > div.fixed-table-toolbar > div.columns.columns-right.btn-group.pull-right').append(exportBtn);
+                    }, 500)
+                }
+            },
+            responseHandler: function (res) {
+                if (tableTime != undefined) {
+                    let arr = []
+                    let arrtime = []
+                    res.rows.forEach((item, i) => {
+                        if (item.time === tableTime) {
+                            arrtime.push(item.time)
+                            arr.push(item)
+                        }
+                    });
+                    res.rows = arr
+                    // 数据返回成功先执行一遍清空选中操作
+                    let rows = $('#' + tableId).bootstrapTable('getSelections');
+                    for (let i = 0; i < rows.length; i++) {
+                        this.onUncheck(rows[i]);
+                    }
+                    // $('.search-input').attr('id', 'dateSelect')
+                    arrtime = [...new Set(arrtime)]
+                    return res
+                } else {
+                    let arrtime = []
+                    res.rows.forEach((item, i) => {
+                        arrtime.push(item.time)
+                    });
+                    // $('.search-input').attr('id', 'dateSelect')
+                    arrtime = [...new Set(arrtime)]
+                    //     // 数据返回成功先执行一遍清空选中操作
+                    let rows = $('#' + tableId).bootstrapTable('getSelections');
+                    for (let i = 0; i < rows.length; i++) {
+                        this.onUncheck(rows[i]);
+                    }
+                }
+            },
+            onCheck: function (row) {
+                // console.log('row:', row.name);
+                let rowStation = local_station.get(row.name);
+                if (!rowStation) {
+                    return;
+                }
+                let levelParam = getlocal_station_level_param(row);
+                // // console.log(rowStation)
+                // // console.log(row)
+                if (row.intensity) {
+                    let initPoint = new BMapGL.Point(rowStation.device_longitude, rowStation.device_latitude);
+                    let circle = active_circle(map, initPoint, levelParam.radius, levelParam.color, 0.5, 1);
+                    let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, row.intensity);
+                    map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level));
+                    $(rowStation).attr(rowStation.mqtt_topic + levelParam.level, circle);
+                    map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable"));
+                    $(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable", lable);
+
+                    // console.log('$(rowStation)', $(rowStation));
+                }
+            },
+            onUncheck: function (row) {
+                //1、处理把相同测点的数据选中状态改变并更新
+                updateRow(tableId, row.name);
+                // 2、处理地图中的选中状态标识
+                let rowStation = local_station.get(row.name);
+                if (!rowStation) {
+                    return;
+                }
+                let levelParam = getlocal_station_level_param(row);
+                map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level));
+                $(rowStation).removeAttr(rowStation.mqtt_topic + levelParam.level);
+                map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable"));
+                $(rowStation).removeAttr(rowStation.mqtt_topic + levelParam.level + "_lable");
+            },
+            onCheckAll: function (rows) {
+                for (let i = 0; i < rows.length; i++) {
+                    let row = rows[i];
+                    let rowStation = local_station.get(row.name);
+                    if (!rowStation) {
+                        continue;
+                    }
+                    let levelParam = getlocal_station_level_param(row);
+                    // // console.log($(rowStation).attr(row.mqtt_topic))
+                    // 先清除之前残留的椭圆覆盖物
+                    map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level));
+                    $(rowStation).removeAttr(rowStation.mqtt_topic + levelParam.level);
+                    map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable"));
+                    $(rowStation).removeAttr(rowStation.mqtt_topic + levelParam.level + "_lable");
+                    let initPoint = new BMapGL.Point(rowStation.device_longitude, rowStation.device_latitude);
+                    // 画圆标记 烈度值不为空
+                    if (row.intensity) {
+                        let circle = active_circle(map, initPoint, levelParam.radius, levelParam.color, 0.5, 1);
+                        let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, row.intensity);
+                        $(rowStation).attr(rowStation.mqtt_topic + levelParam.level, circle);
+                        $(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable", lable);
+                    }
+                }
+            },
+            onUncheckAll: function (rowsAfter, rowsBefore) {
+                // // console.log(rowsAfter)
+                // // console.log(rowsBefore)
+                for (let i = 0; i < rowsBefore.length; i++) {
+                    let row = rowsBefore[i];
+                    this.onUncheck(row);
+                }
+            },
+            // rowStyle: function(row, index) {}
+        });
+        // // 添加标题
+        // let colors = local_station_level_color;
+        // // let tableDiv = title ? $("#qiangzhenDetailTableList").find(".bs-bars.pull-left") : $("#tab-3").find(".bs-bars.pull-left");
+        // let tableDiv =$("#qiangzhenDetailTableList").find(".bs-bars.pull-left") 
+        // // display: flex;元素不换行
+        // let tableTitle = title ? '测点:[' + title + ']强震数据表' : '全部强震信息表'
+        // let divSty = title ? 'style="display: flex;"' : '';
+        // tableDiv.css({ "margin": '0' })
+        // tableDiv.append('<div ' + divSty + '><h1 style="margin: 0;">' + tableTitle + '</h1><span><b>烈度值度颜色标识</b>&nbsp;&nbsp;' +
+        //     '[4级以下:<i class="glyphicon glyphicon-copyright-mark" style="color:' + colors[0] + '"></i> ]&nbsp;&nbsp;' +
+        //     '[4~8级:<i class="glyphicon glyphicon-copyright-mark" style="color:' + colors[1] + '"></i>]&nbsp;&nbsp;' +
+        //     '[8级以上:<i class="glyphicon glyphicon-copyright-mark" style="color:' + colors[2] + '"></i>]&nbsp;&nbsp;' +
+        //     '<input style="background: #edeeef;border: 1px solid #bdcad7;" id="timeparm" class="form-control" name="datetimes" type="text">' +
+        //     // '<button class="btn btn-primary" onclick="getDataOne()">筛选</button></div>'+
+
+        //     '</span></div>'
+        // );
+    }
+
+    // 单选变量
+    let a = []
+    // 强震事件数据Time聚合用法
+    function localqiangzhenTimetable(title, tableId, tableTime) {
+        $.table.destroy(tableId);
+        $.table.init({
+            id: tableId,
+            // url: "/system/gsn/qiangzhentableByOne",
+            url: "/system/gsn/qiangzhentable",
+            showSearch: false,
+            pageSize: 10,
+            showFilterControl: false,
+            pagination: true, //是否分页
+            striped: true,      //是否显示行间隔色
+            showExport: title,// 是否支持导出文件
+            sidePagination: 'client', //server:服务器端分页|client：前端分页
+            showRefresh: true,
+            // maintainMetaData:true,//使用getSelections达到获取全部选中效果
+            showToggle: title,
+            smartDisplay: true,// 会自动根据网页容器高度计算出pageSize和pageList的值
+
+            columns: [{
+                radio: true,
+                visible: !title,
+            },
+            {
+                field: 'time',
+                title: '时间',
+                // width: '150px',
+                align: 'left',
+                sortable: true,
+            },
+            {
+                // field: 'level',
+                title: '震级',
+                // width: '150px',
+                align: 'left',
+                sortable: true,
+                formatter: function (value, row, index) {
+                    if (row.level == 1) {
+                        return "4级以下";
+                    } else if (row.level == 2) {
+                        return "4~8级";
+                    } else if (row.level == 3) {
+                        return "8级以上";
+                    }
+                }
+            },
+            {
+                title: '操作',
+                align: 'center',
+                // width: '70px',
+                formatter: function (value, row, index) {
+                    // let data = JSON.stringify(row.value)
+                    // // console.log(data);
+                    //οnclick="qiangzhenDetailEcharts(\'' + value + '\',' + row + '\',' + index + '\')"
+                    let rowMap = {
+                        'value': row.value,
+                        'time': row.time,
+                        // 'mqtt_topic': row.mqtt_topic,
+                    };
+                    local_stations.set(row.time, rowMap)
+                    return '<div style="display: flex;"> <button class="btn btn-primary btn-sm" style="width:54px;height: 20px;padding: 0px;" data-toggle="modal" data-target="#qiangzhenDetailTableList" ' +
+                        'data-devicename="' + row.time + '" data-btnflag ="qiangzhentable">测点列表</button>&nbsp;'
+                }
+            },
+            ],
+            responseHandler: function (res) {
+                if (tableTime != undefined) {
+                    let str = tableTime
+                    let strarr = str.split('-')
+                    let startTime = strarr[0] + '/' + strarr[1] + '/' + strarr[2]
+                    let endTime = strarr[3] + '/' + strarr[4] + '/' + strarr[5]
+                    startTime = new Date(startTime)
+                    endTime = new Date(endTime)
+
+                    // res = {code:0,msg:null,rows: arr,total:arr.length}
+                    // res.rows = arr
+                    let arr = []
+                    let arrtime = []
+                    res.rows.forEach((item, i) => {
+                        let itemTime = new Date(item.time)
+                        if (startTime < itemTime && itemTime < endTime) {
+                            arrtime.push(item.time)
+                            arr.push(item)
+                        }
+                    });
+                    res.rows = arr
+                    // 数据返回成功先执行一遍清空选中操作
+                    let rows = $('#' + tableId).bootstrapTable('getSelections');
+                    for (let i = 0; i < rows.length; i++) {
+                        this.onUncheck(rows[i]);
+                    }
+                    return res
+                } else {
+                    //     // 数据返回成功先执行一遍清空选中操作
+                    let rows = $('#' + tableId).bootstrapTable('getSelections');
+                    for (let i = 0; i < rows.length; i++) {
+                        this.onUncheck(rows[i]);
+                    }
+                }
+            },
+            onCheck: function (row) {
+                if (a.length == 0) {
+                    let rowStatione = local_stations.get(row.time);
+                    // console.log('rowStatione:', rowStatione);
+                    let color = ''
+                    // console.log('row:', row.value);
+                    // console.log('row.level:', row.level);
+
+                    let valuearr = rowStatione.value
+
+                    // console.log('valuearr', valuearr);
+                    let levelParam = [];
+                    if (row.level == 1) {
+                        color = '#02fcfc'
+                        let incloudarr = []
+                        valuearr.forEach((item, index) => {
+                            // console.log('item.name', item.name);
+                            // console.log('local_station', local_station);
+                            let data = local_station_data.get(item.name)
+                            // console.log('datalocal', data);
+                            if (data != undefined) {
+                                if (item.intensity < 4) {
+                                    if (incloudarr.indexOf(item.name) == -1) {
+                                        let latitude = data.device_latitude
+                                        let longitude = data.device_longitude
+                                        latitude = Number(latitude)
+                                        longitude = Number(longitude)
+                                        levelParam["color"] = local_station_level_color[0];
+                                        levelParam["level"] = 1;
+                                        levelParam["radius"] = 1000;
+                                        levelParam["vertical"] = -40;
+                                        // console.log('latitude', latitude, 'longitude', longitude);
+                                        let initPoint = new BMapGL.Point(longitude, latitude);
+                                        let circle = active_circle(map, initPoint, 40, levelParam.color, 10, 1);
+                                        let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, item.intensity);
+                                        a.push(circle)
+                                        a.push(lable)
+                                        incloudarr.push(item.name)
+                                    }
+                                }
+                            }
+                        })
+                    } else if (row.level == 2) {
+                        color = '#fc9604'
+                        let incloudarr = []
+                        valuearr.forEach((item, index) => {
+                            // console.log('item.name', item.name);
+                            // console.log('local_station', local_station);
+                            let data = local_station_data.get(item.name)
+                            // console.log('datalocal', data);
+                            if (data != undefined) {
+                                if (item.intensity >= 4 && item.intensity < 8) {
+                                    if (incloudarr.indexOf(item.name) == -1) {
+                                        let latitude = data.device_latitude
+                                        let longitude = data.device_longitude
+                                        latitude = Number(latitude)
+                                        longitude = Number(longitude)
+                                        levelParam["color"] = local_station_level_color[0];
+                                        levelParam["color"] = local_station_level_color[1];
+                                        levelParam["level"] = 2;
+                                        levelParam["radius"] = 2000;
+                                        levelParam["vertical"] = -80;
+                                        // console.log('latitude', latitude, 'longitude', longitude);
+                                        let initPoint = new BMapGL.Point(longitude, latitude);
+                                        let circle = active_circle(map, initPoint, 40, levelParam.color, 10, 1);
+                                        let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, item.intensity);
+                                        a.push(circle)
+                                        a.push(lable)
+                                        incloudarr.push(item.name)
+                                    }
+                                }
+
+                            }
+                        })
+                    } else if (row.level == 3) {
+                        color = '#fc036a'
+                        let incloudarr = []
+                        valuearr.forEach((item, index) => {
+                            // console.log('item.name', item.name);
+                            // console.log('local_station', local_station);
+                            let data = local_station_data.get(item.name)
+                            // console.log('datalocal', data);
+                            if (data != undefined) {
+                                if (item.intensity >= 8) {
+                                    if (incloudarr.indexOf(item.name) == -1) {
+                                        let latitude = data.device_latitude
+                                        let longitude = data.device_longitude
+                                        latitude = Number(latitude)
+                                        longitude = Number(longitude)
+                                        levelParam["color"] = local_station_level_color[0];
+                                        levelParam["color"] = local_station_level_color[2];
+                                        levelParam["level"] = 3;
+                                        levelParam["radius"] = 3000;
+                                        levelParam["vertical"] = -120;
+                                        // console.log('latitude', latitude, 'longitude', longitude);
+                                        let initPoint = new BMapGL.Point(longitude, latitude);
+                                        let circle = active_circle(map, initPoint, 40, levelParam.color, 10, 1);
+                                        let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, item.intensity);
+                                        a.push(circle)
+                                        a.push(lable)
+                                        incloudarr.push(item.name)
+                                    }
+                                }
+
+                            }
+                        })
+                    }
+
+                    // valuearr.forEach((item, index) => {
+                    //     // console.log('item.name',item.name);
+                    //     // console.log('local_station',local_station);
+                    //     let data = local_station_data.get(item.name)
+                    //     // console.log('datalocal', data);
+                    //     if (data != undefined) {
+                    //         let latitude = data.device_latitude
+                    //         let longitude = data.device_longitude
+                    //         latitude = Number(latitude)
+                    //         longitude = Number(longitude)
+
+                    //         // console.log('latitude',latitude,'longitude',longitude);
+                    //         let initPoint = new BMapGL.Point(longitude,latitude);
+                    //         let levelParam = [];
+                    //         if (item.intensity >= 8) {
+                    //             levelParam["color"] = local_station_level_color[2];
+                    //             levelParam["level"] = 3;
+                    //             levelParam["radius"] = 3000;
+                    //             levelParam["vertical"] = -120;
+                    //         } else if (item.intensity >= 4 && item.intensity < 8) {
+                    //             levelParam["color"] = local_station_level_color[1];
+                    //             levelParam["level"] = 2;
+                    //             levelParam["radius"] = 2000;
+                    //             levelParam["vertical"] = -80;
+                    //         } else {
+                    //             levelParam["color"] = local_station_level_color[0];
+                    //             levelParam["level"] = 1;
+                    //             levelParam["radius"] = 1000;
+                    //             levelParam["vertical"] = -40;
+                    //         }
+                    //         let circle = active_circle(map, initPoint, 40, levelParam.color, 10, 1);
+                    //         let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, item.intensity);
+                    //         a.push(circle)
+                    //         a.push(lable)
+                    //     }
+                    // })
+
+
+                    // map.removeOverlay($(rowStations).attr(rowStations.latitude + rowStations.longitude));
+                    // $(rowStations).attr(rowStations.latitude + rowStations.longitude, circle);
+                    // map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable"));
+                    // $(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable", lable);
+
+                    let polygon = drawPolygon(map, color)
+                    a.push(polygon)
+                    // console.log('a.length', a.length);
+                    // map.removeOverlay($(rowStatione).attr(rowStatione.time + "_polygon"));
+                    // $(rowStatione).attr(rowStatione.time + "_polygon", polygon);
+                } else {
+                    // console.log(a);
+                    a.forEach((item, i) => {
+                        map.removeOverlay(item)
+                    })
+                    a = []
+                    // console.log('aftera', a);
+                    let rowStatione = local_stations.get(row.time);
+                    // console.log('rowStatione:', rowStatione);
+                    let color = ''
+                    // console.log('row:', row.value);
+                    // console.log('row.level:', row.level);
+
+
+                    let valuearr = rowStatione.value
+                    // console.log('valuearr', valuearr);
+                    let levelParam = [];
+                    if (row.level == 1) {
+                        color = '#02fcfc'
+                        let incloudarr = []
+                        valuearr.forEach((item, index) => {
+                            // console.log('item.name', item.name);
+                            // console.log('local_station', local_station);
+                            let data = local_station_data.get(item.name)
+                            // console.log('datalocal', data);
+                            if (data != undefined) {
+                                if (item.intensity < 4) {
+                                    if (incloudarr.indexOf(item.name) == -1) {
+                                        let latitude = data.device_latitude
+                                        let longitude = data.device_longitude
+                                        latitude = Number(latitude)
+                                        longitude = Number(longitude)
+                                        levelParam["color"] = local_station_level_color[0];
+                                        levelParam["level"] = 1;
+                                        levelParam["radius"] = 1000;
+                                        levelParam["vertical"] = -40;
+                                        // console.log('latitude', latitude, 'longitude', longitude);
+                                        let initPoint = new BMapGL.Point(longitude, latitude);
+                                        let circle = active_circle(map, initPoint, 40, levelParam.color, 10, 1);
+                                        let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, item.intensity);
+                                        a.push(circle)
+                                        a.push(lable)
+                                        incloudarr.push(item.name)
+                                    }
+                                }
+
+                            }
+                        })
+                    } else if (row.level == 2) {
+                        color = '#fc9604'
+                        let incloudarr = []
+                        valuearr.forEach((item, index) => {
+                            // console.log('item.name', item.name);
+                            // console.log('local_station', local_station);
+                            let data = local_station_data.get(item.name)
+                            // console.log('datalocal', data);
+                            if (data != undefined) {
+                                if (item.intensity >= 4 && item.intensity < 8) {
+                                    if (incloudarr.indexOf(item.name) == -1) {
+                                        let latitude = data.device_latitude
+
+                                        let longitude = data.device_longitude
+                                        latitude = Number(latitude)
+                                        longitude = Number(longitude)
+                                        levelParam["color"] = local_station_level_color[0];
+                                        levelParam["color"] = local_station_level_color[1];
+                                        levelParam["level"] = 2;
+                                        levelParam["radius"] = 2000;
+                                        levelParam["vertical"] = -80;
+                                        // console.log('latitude', latitude, 'longitude', longitude);
+                                        let initPoint = new BMapGL.Point(longitude, latitude);
+                                        let circle = active_circle(map, initPoint, 40, levelParam.color, 10, 1);
+                                        let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, item.intensity);
+                                        a.push(circle)
+                                        a.push(lable)
+                                        incloudarr.push(item.name)
+                                    }
+                                }
+
+                            }
+                        })
+                    } else if (row.level == 3) {
+                        color = '#fc036a'
+                        let incloudarr = []
+                        valuearr.forEach((item, index) => {
+                            // console.log('item.name', item.name);
+                            // console.log('local_station', local_station);
+                            let data = local_station_data.get(item.name)
+                            // console.log('datalocal', data);
+                            if (data != undefined) {
+                                if (item.intensity >= 8) {
+                                    if (incloudarr.indexOf(item.name) == -1) {
+                                        let latitude = data.device_latitude
+                                        let longitude = data.device_longitude
+                                        latitude = Number(latitude)
+                                        longitude = Number(longitude)
+                                        levelParam["color"] = local_station_level_color[0];
+                                        levelParam["color"] = local_station_level_color[2];
+                                        levelParam["level"] = 3;
+                                        levelParam["radius"] = 3000;
+                                        levelParam["vertical"] = -120;
+                                        // console.log('latitude', latitude, 'longitude', longitude);
+                                        let initPoint = new BMapGL.Point(longitude, latitude);
+                                        let circle = active_circle(map, initPoint, 40, levelParam.color, 10, 1);
+                                        let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, item.intensity);
+                                        a.push(circle)
+                                        a.push(lable)
+                                        incloudarr.push(item.name)
+                                    }
+                                }
+
+                            }
+                        })
+                    }
+
+                    // valuearr.forEach((item, index) => {
+                    //     let data = local_station_data.get(item.name)
+                    //     // console.log('datalocal', data);
+                    //     if (data != undefined) {
+                    //         let latitude = data.device_latitude
+                    //         let longitude = data.device_longitude
+                    //         latitude = Number(latitude)
+                    //         longitude = Number(longitude)
+                    //         let initPoint = new BMapGL.Point(longitude, latitude);
+                    //         let levelParam = [];
+                    //         if (item.intensity >= 8) {
+                    //             levelParam["color"] = local_station_level_color[2];
+                    //             levelParam["level"] = 3;
+                    //             levelParam["radius"] = 3000;
+                    //             levelParam["vertical"] = -120;
+                    //         } else if (item.intensity >= 4 && item.intensity < 8) {
+                    //             levelParam["color"] = local_station_level_color[1];
+                    //             levelParam["level"] = 2;
+                    //             levelParam["radius"] = 2000;
+                    //             levelParam["vertical"] = -80;
+                    //         } else {
+                    //             levelParam["color"] = local_station_level_color[0];
+                    //             levelParam["level"] = 1;
+                    //             levelParam["radius"] = 1000;
+                    //             levelParam["vertical"] = -40;
+                    //         }
+                    //         let circle = active_circle(map, initPoint, 40, levelParam.color, 10, 1);
+                    //         let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, item.intensity);
+                    //         a.push(circle)
+                    //         a.push(lable)
+                    //     }
+                    // })
+
+                    // map.removeOverlay($(rowStations).attr(rowStations.latitude + rowStations.longitude));
+                    // $(rowStations).attr(rowStations.latitude + rowStations.longitude, circle);
+                    // map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable"));
+                    // $(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable", lable);
+
+                    let polygon = drawPolygon(map, color)
+                    a.push(polygon)
+                }
+
+                //  else {
+                //     let rowStatione = local_stations.get(row.time);
+                //     map.removeOverlay($(rowStatione).attr(a.time + "_polygon"));
+                //     $(rowStatione).attr(a.time + "_polygon", polygon);
+                //     a = rowStatione
+                //     let color = ''
+                //     // console.log('row:', row.value);
+                //     // console.log('row.level:', row.level);
+                //     if (row.level == 1) {
+                //         color = '#02fcfc'
+                //     } else if (row.level == 2) {
+                //         color = '#fc9604'
+                //     } else if (row.level == 3) {
+                //         color = '#fc036a'
+                //     }
+                //     let polygon = drawPolygon(map, color)
+
+                //     // map.removeOverlay($(rowStations).attr(rowStations.latitude + rowStations.longitude));
+                //     // $(rowStations).attr(rowStations.latitude + rowStations.longitude, circle);
+                //     // map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable"));
+                //     // $(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable", lable);
+
+                //     map.removeOverlay($(rowStatione).attr(rowStatione.time + "_polygon"));
+                //     $(rowStatione).attr(rowStatione.time + "_polygon", polygon);
+                // }
+                // let levelParam = getlocal_station_level_param(row);
+
+                // let latitude = rowStations.latitude
+                // let longitude = rowStations.longitude
+                // latitude = Number(latitude.slice(1, -1))
+                // longitude = Number(longitude.slice(1, -1))
+                // let initPoint = new BMapGL.Point(latitude, longitude);
+                // let circle = active_circle(map, initPoint, 40, '#03e30e', 10, 1);
+                // let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, row.intensity);
+
+
+            }
+        })
+        // 添加标题
+        let colors = local_station_level_color;
+        let tableDiv = title ? $("#qiangzhenModal").find(".bs-bars.pull-left") : $("#tab-3").find(".bs-bars.pull-left");
+        // display: flex;元素不换行
+        let tableTitle = title ? '测点:[' + title + ']强震数据表' : '全部强震信息表'
+        let divSty = title ? 'style="display: flex;"' : '';
+        tableDiv.css({ "margin": '0' })
+        tableDiv.append('<div ' + divSty + '><h1 style="margin: 0;">' + tableTitle + '</h1><span><b>烈度值度颜色标识</b>&nbsp;&nbsp;' +
+            '[4级以下:<i class="glyphicon glyphicon-copyright-mark" style="color:' + colors[0] + '"></i> ]&nbsp;&nbsp;' +
+            '[4~8级:<i class="glyphicon glyphicon-copyright-mark" style="color:' + colors[1] + '"></i>]&nbsp;&nbsp;' +
+            '[8级以上:<i class="glyphicon glyphicon-copyright-mark" style="color:' + colors[2] + '"></i>]&nbsp;&nbsp;' +
+            '<input style="background: #edeeef;border: 1px solid #bdcad7;" id="timeparm" class="form-control" name="datetimes" type="text">'
+        );
+        if (tableTime != undefined) {
+            let str = tableTime
+            let strarr = str.split('-')
+            let startTime = strarr[0] + '/' + strarr[1] + '/' + strarr[2]
+            let endTime = strarr[3] + '/' + strarr[4] + '/' + strarr[5]
+            twoTime(startTime, endTime)
+        } else {
+            twoTime()
+        }
+    }
+
+    // 测点列表
+    function checkqiangzhenlist(title, tableId) {
+        // console.log('checkqiangzhenlist');
+    }
+
+
+    // 强震事件数据ByOne用法
+    function localqiangzhentable(title, tableId) {
+        $.table.destroy(tableId);
+        $.table.init({
+            id: tableId,
+            url: "/system/gsn/qiangzhentableByOne",
+            showSearch: false,
+            pagination: true, //是否分页
+            striped: true,      //是否显示行间隔色
+            showExport: title,// 是否支持导出文件
+            sidePagination: 'client', //server:服务器端分页|client：前端分页
+            showRefresh: true,
+            // maintainMetaData:true,//使用getSelections达到获取全部选中效果
+            showToggle: title,
+            detailView: !title, //1，开启详情视树形图模式
+            // smartDisplay:true,// 会自动根据网页容器高度计算出pageSize和pageList的值
+            // pageSize:12,
+            detailFormatter: function detailFormatter(index, row) { //2，定义详情显示函数
+                let html = [];
+                // $.each(row, function (key, value) {
+
+                html.push('<p style="text-indent: 5em;"><b>各方向最大速度g:</b>&nbsp;[' + row.max_acceleration + ']</p>')
+                html.push('<p style="text-indent: 5em;"><b>各方向最大振动速度厘米每秒:</b>[' + row.max_vibration_velocity + ']</p>')
+                html.push('<p style="text-indent: 5em;"><b>各方向最大位移mm:</b>[' + row.max_displacement + ']</p>')
+                html.push('<p style="text-indent: 5em;"><b>数据文件路径:</b>[' + row.filepath.replaceAll("\\", "/") + ']</p>')
+                html.push('<p style="text-indent: 5em;"><b>高级报告路径:</b>[' + row.advanced_report_path.replaceAll("\\", "/") + ']</p>')
+                // });
+                // return html.join('');
+                return html;
+            },
+            showColumns: true,
+            // exportDataType:'basic',
+            exportOptions: {
+                // ignoreColumn: !title ? [0, 1, 8, 9] : [8, 9],  //忽略某一列的索引
+                ignoreColumn: [8, 9, 10],  //忽略某一列的索引
+                fileName: !title ? 'qiangzhen数据表' : title + '_qiangzhen数据表', //文件名称设置
+                // worksheetName: '数据表', //表格工作区名称
+            },
+
+            columns: [{
+                checkbox: true,
+                visible: !title,
+            },
+            {
+                field: 'name', formatter: function (value) {
+                    // // console.log(value);
+                    return value.substring(value.indexOf('_') + 1);//截取项目名称
+                },
+                // width: '200px',
+                align: 'left',
+                title: '监测仪或测点编号'
+            },
+            {
+                field: 'time',
+                title: '时间',
+                // width: '150px',
+                align: 'left',
+                sortable: true
+            },
+            {
+                field: 'intensity',
+                title: '烈度值度',
+                // width: '100px',
+                align: 'left',
+                sortable: true,
+                cellStyle: function (value, row, index) {//改变当前单元格的颜色
+                    let color = getlocal_station_level_param(row).color;
+                    return { css: { "color": color } };
+                },
+            },
+            {
+                field: 'max_acceleration',
+                title: '各方向最大速度g',
+                // width: '210px',
+                align: 'left',
+                visible: title,
+            },
+            {
+                field: 'max_vibration_velocity',
+                title: '各方向最大振动速度厘米每秒',
+                // width: '210px',
+                align: 'left',
+                visible: title
+            },
+            {
+                field: 'max_displacement',
+                title: '各方向最大位移mm',
+                // width: '210px',
+                align: 'left',
+                visible: title
+            },
+            {
+                field: 'safety_assessment_level',
+                title: '安全评估等级',
+                // width: '200px',
+                align: 'left',
+                sortable: true
+            },
+            {
+                field: 'filepath',
+                title: '数据文件路径',
+                // width: '210px',
+                align: 'left',
+                visible: title
+            },
+            {
+                field: 'advanced_report_path',
+                title: '高级报告路径',
+                // width: '250px',
+                align: 'left',
+                visible: title,
+            },
+            {
+                title: '操作',
+                align: 'center',
+                // width: '70px',
+                formatter: function (value, row, index) {
+                    //οnclick="qiangzhenDetailEcharts(\'' + value + '\',' + row + '\',' + index + '\')"
+                    return '<div style="display: flex;"> <button class="btn btn-primary btn-sm" style="width:36px;height: 20px;padding: 0px;" data-toggle="modal" data-target="#qiangzhenDetailEchartsModal" ' +
+                        'data-devicename="' + row.name + '" data-filepath="' + row.filepath.replaceAll("\\", "/") + '" data-btnflag ="qiangzhentable">示波</button>&nbsp;'
+                        + '<button class="btn btn-warning btn-sm" style="width:36px;height: 20px;padding: 0px;"  data-toggle="modal" data-target="#qiangzhenDetailTableModal" '
+                        + 'data-devicename="' + row.name + '" data-filepath="' + row.filepath.replaceAll("\\", "/") + '" data-btnFlag ="table">查看</button></div><div style="height: 1px;"></div>'
+                        + '<div style="display: flex;"><button class="btn btn-success btn-sm" style="width:76px;height: 20px;padding: 0px;"   aria-label="下载高级报告" title="下载报告"  ' +
+                        'onclick="commonDownload(\'' + row.advanced_report_path.replaceAll("\\", "/") + '\',\'txt\')">下载高级报告</button></div>';
+                }
+            },
+            ],
+            queryParams: function (params) {
+                let titleparams = { 'name': title };
+                return $.extend(params, titleparams);
+            },
+            onLoadSuccess: function (data) {
+                // // console.log(data)
+                if (!title) {
+                    // // console.log(publicConfigMap);
+                    setTimeout(function () {
+                        let exportBtn = $('<button class="btn btn-default btn-outline" type="button" aria-label="下载" title="下载" ' +
+                            'onclick="commonDownload(\'' + publicConfigMap.qiangzhen_table_path + '\',\'txt\')"><i class="glyphicon glyphicon-export icon-share"></i> </button>');
+                        // // console.log(exportBtn);
+                        $('#tab-3 > div > div.bootstrap-table.bootstrap3 > div.fixed-table-toolbar > div.columns.columns-right.btn-group.pull-right').append(exportBtn);
+                    }, 500)
+                }
+            },
+            responseHandler: function (res) {
+                // 在服务器返回数据成功后，会回调responseHandler事件，利用responseHandler事件可以在表格渲染之前，对数据进行修改。
+                // // console.log('byone', res)
+                // 数据返回成功先执行一遍清空选中操作
+                let rows = $('#' + tableId).bootstrapTable('getSelections');
+                for (let i = 0; i < rows.length; i++) {
+                    this.onUncheck(rows[i]);
+                }
+            },
+
+            onCheck: function (row) {
+                // console.log('row:', row.name);
+                let rowStation = local_station.get(row.name);
+                if (!rowStation) {
+                    return;
+                }
+                let levelParam = getlocal_station_level_param(row);
+                // // console.log(rowStation)
+                // // console.log(row)
+                if (row.intensity) {
+                    let initPoint = new BMapGL.Point(rowStation.device_longitude, rowStation.device_latitude);
+                    let circle = active_circle(map, initPoint, levelParam.radius, levelParam.color, 0.5, 1);
+                    let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, row.intensity);
+                    map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level));
+                    $(rowStation).attr(rowStation.mqtt_topic + levelParam.level, circle);
+                    map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable"));
+                    $(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable", lable);
+
+                    // console.log('$(rowStation)', $(rowStation));
+                }
+            },
+            onUncheck: function (row) {
+                //1、处理把相同测点的数据选中状态改变并更新
+                updateRow(tableId, row.name);
+                // 2、处理地图中的选中状态标识
+                let rowStation = local_station.get(row.name);
+                if (!rowStation) {
+                    return;
+                }
+                // console.log('$(rowStation)', $(rowStation));
+                let levelParam = getlocal_station_level_param(row);
+                map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level));
+                $(rowStation).removeAttr(rowStation.mqtt_topic + levelParam.level);
+                map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable"));
+                $(rowStation).removeAttr(rowStation.mqtt_topic + levelParam.level + "_lable");
+                // console.log('$(rowStation)', $(rowStation));
+            },
+            onCheckAll: function (rows) {
+                for (let i = 0; i < rows.length; i++) {
+                    let row = rows[i];
+                    let rowStation = local_station.get(row.name);
+                    if (!rowStation) {
+                        continue;
+                    }
+                    let levelParam = getlocal_station_level_param(row);
+                    // // console.log($(rowStation).attr(row.mqtt_topic))
+                    // 先清除之前残留的椭圆覆盖物
+                    map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level));
+                    $(rowStation).removeAttr(rowStation.mqtt_topic + levelParam.level);
+                    map.removeOverlay($(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable"));
+                    $(rowStation).removeAttr(rowStation.mqtt_topic + levelParam.level + "_lable");
+                    let initPoint = new BMapGL.Point(rowStation.device_longitude, rowStation.device_latitude);
+                    // 画圆标记 烈度值不为空
+                    if (row.intensity) {
+                        let circle = active_circle(map, initPoint, levelParam.radius, levelParam.color, 0.5, 1);
+                        let lable = active_lable(map, initPoint, levelParam.color, levelParam.vertical, row.intensity);
+                        $(rowStation).attr(rowStation.mqtt_topic + levelParam.level, circle);
+                        $(rowStation).attr(rowStation.mqtt_topic + levelParam.level + "_lable", lable);
+                    }
+                }
+            },
+            onUncheckAll: function (rowsAfter, rowsBefore) {
+                // // console.log(rowsAfter)
+                // // console.log(rowsBefore)
+                for (let i = 0; i < rowsBefore.length; i++) {
+                    let row = rowsBefore[i];
+                    this.onUncheck(row);
+                }
+            },
+            // rowStyle: function(row, index) {}
+        });
+        // 添加标题
+        let colors = local_station_level_color;
+        let tableDiv = title ? $("#qiangzhenModal").find(".bs-bars.pull-left") : $("#tab-3").find(".bs-bars.pull-left");
+        // display: flex;元素不换行
+        let tableTitle = title ? '测点:[' + title + ']强震数据表' : '全部强震信息表'
+        let divSty = title ? 'style="display: flex;"' : '';
+        tableDiv.css({ "margin": '0' })
+        tableDiv.append('<div ' + divSty + '><h1 style="margin: 0;">' + tableTitle + '</h1><span><b>烈度值度颜色标识</b>&nbsp;&nbsp;' +
+            '[4级以下:<i class="glyphicon glyphicon-copyright-mark" style="color:' + colors[0] + '"></i> ]&nbsp;&nbsp;' +
+            '[4~8级:<i class="glyphicon glyphicon-copyright-mark" style="color:' + colors[1] + '"></i>]&nbsp;&nbsp;' +
+            '[8级以上:<i class="glyphicon glyphicon-copyright-mark" style="color:' + colors[2] + '"></i>]&nbsp;&nbsp;' +
+            '</span></div>');
+    }
+
+    //处理把相同测点的数据选中状态改变并更新
+    function updateRow(tableId, name) {
+        //1、处理把相同测点的数据选中状态改变并更新
+        let rows = $('#' + tableId).bootstrapTable('getSelections');
+        // // console.log(rows);
+        // // console.log(rows);
+        for (let i = 0; i < rows.length; i++) {
+            if (rows[i].name === name) {
+                rows[i]['0'] = false;
+            }
+        }
+        // 更新刷新数据
+        if (rows) {
+            $('#' + tableId).bootstrapTable('updateRow', rows);
+        }
+    }
+
+    // 根据数值段区分颜色
+    function getlocal_station_level_param(row) {
+        let levelParam = [];
+        if (row.intensity >= 8) {
+            levelParam["color"] = local_station_level_color[2];
+            levelParam["level"] = 3;
+            levelParam["radius"] = 3000;
+            levelParam["vertical"] = -120;
+        } else if (row.intensity >= 4 && row.intensity < 8) {
+            levelParam["color"] = local_station_level_color[1];
+            levelParam["level"] = 2;
+            levelParam["radius"] = 2000;
+            levelParam["vertical"] = -80;
+        } else {
+            levelParam["color"] = local_station_level_color[0];
+            levelParam["level"] = 1;
+            levelParam["radius"] = 1000;
+            levelParam["vertical"] = -40;
+        }
+        return levelParam;
+    }
+
+    function qiangzhenDetailEcharts(filepatn) {
+        $.ajax({
+            url: "/system/gsn/qiangzhenDetail",
+            type: "POST",
+            data: {
+                file_path: filepatn
+            },
+            async: false,
+            success: function (resultList) {
+                let echartsList = [];
+                for (let i = 0; i < resultList.length; i++) {
+                    if ($('#qiangzhenDetailEcharts' + i).length < 1) {
+                        $("#microEchartsList").append("<span data-echarts='echartsList'> 测点 " + (i + 1) + "</span><div id='qiangzhenDetailEcharts" + i + "' data-echarts='echartsList' style='width:1200px;height:420px;'></div>");
+                    }
+                    let detailChart = echarts.init(document.getElementById('qiangzhenDetailEcharts' + i), 'dark');
+                    echartsList[i] = detailChart;
+                    echartsShow(detailChart, resultList[i].rows);
+                }
+                //多图表联动
+                echarts.connect(echartsList);
+            }
+        });
+    }
+
+    // 强震单条详细波形
+    function echartsShow(detailChart, list) {
+        let detail_xAxisData = [], detailSeries = [], detailOption, titleText;
+        // 初始化图表l
+        if (detailChart) {
+            detailChart.clear();
+        }
+        // // console.log(list[0]);
+        titleText = list[list.length - 1]["headstr"];
+        // // console.log(titleText);
+        // // console.log(list);
+        let seriesdataList = [], nameList = [];
+        if (list.length > 0) {
+            // 准备二维数组数据占位
+            // console.log(list);
+            let rowKey = Object.keys(list[1]);
+            for (let i = 1; i < (rowKey.length); i++) {
+                seriesdataList[i] = [];
+                nameList[i] = rowKey[i].replace("channel", "通道");
+            }
+            //处理数据；
+            for (let i = 0; i < list.length - 1; i++) {
+                let rowValue = Object.values(list[i]);
+                // // console.log('=========第' + i + '行：' + rowValue);
+                // 获取x轴
+                detail_xAxisData[i] = rowValue[0];
+                for (let c = 1; c < rowValue.length; c++) {//32
+                    let cell = rowValue[c];
+                    // // console.log(c + "组(32):" + i + "条(1千):" + cell);
+                    seriesdataList[c][i] = cell;
+                }
+            }
+        }
+        // // console.log(detail_xAxisData);
+        // // console.log(seriesdataList);
+        // ================开始处理历史峰值曲线图表。
+        for (let i = 0; i < seriesdataList.length; i++) {
+            // // console.log(seriesdataList.length);
+            detailSeries.push({
+                name: nameList[i],
+                type: 'line',
+                symbol: "none",// 去掉小圆点
+                // itemStyle: {normal: {color: '#fa6304', label: {show: !0, position: "top"}}},
+                itemStyle: {
+                    normal: {
+                        lineStyle: {
+                            width: 0.5// 0.1的线条是非常细的了
+                        }
+                    }
+                },
+                data: seriesdataList[i]
+            });
+        }
+        // // console.log("时间" + xAxisData);
+        // // console.log("第一条" + seriesdataList[0]);
+        // // console.log("最后一条" + seriesdataList[seriesdataList.length - 1]);
+        // return;
+
+        detailOption = {
+            title: {
+                subtext: titleText,
+                subtextStyle: {
+                    color: '#fc036a'
+                }
+            },
+            tooltip: {//鼠标悬浮窗设置
+                trigger: 'axis',
+                confine: true,
+                textStyle: {
+                    // color:'#000000',//字体颜色
+                    fontSize: 8//字体大小
+                }
+            },
+            legend: { //颜色提示
+                // data: ['Email', 'Union Ads', 'Video Ads', 'Direct', 'Search Engine']
+                show: true,
+                data: nameList
+            },
+            grid: {
+                left: '7%',
+                right: '2%',
+                bottom: '22%'
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                axisLabel: {
+                    rotate: 50,//展示斜角度
+                    textStyle: {
+                        color: "#82ffe6" //X轴文字颜色
+                    }
+                },
+                interval: 'auto',
+                data: detail_xAxisData
+            },
+            yAxis: {
+                axisLabel: {
+                    show: true,
+                    textStyle: {
+                        color: "#ebf8ac" //y轴文字颜色
+                    }
+                },
+                scale: true,//y轴数据自适应
+            },
+            toolbox: {
+                right: 10,
+                feature: {
+                    dataZoom: {
+                        yAxisIndex: 'none'
+                    },
+                    magicType: {//动态类型切换'line', 'bar', 'stack'
+                        type: ['line', 'bar']
+                    },
+                    // restore: {},还原按钮
+                    saveAsImage: {}
+                }
+            },
+            dataZoom: [
+                {
+                    startValue: 0
+                },
+                {
+                    type: 'inside'
+                }
+            ],
+            series: detailSeries
+        };
+        detailChart.setOption(detailOption);
+        window.addEventListener('resize', detailChart.resize);
+    }
+
+    // 强震单条详细数据列表
+    function qiangzhenDetailTable(dataName, filepath) {
+        let tableid = "qiangzhenDetailTable";
+        $.table.destroy(tableid);
+        $.ajax({
+            type: "post",
+            url: "/system/gsn/qiangzhenDetail",
+            // contentType: "application/json;charset=utf-8",
+            // dataType: "json",
+            data: { file_path: filepath },
+            // json: 'callback',
+            success: function (json) {
+                let columnsArray = [], data = json[0];
+                columnsArray.push({ visible: false, checkbox: true });
+                // // console.log(json);
+                let list = data.rows;
+                //删除最后一个解释数据
+                if (list[list.length - 1].hasOwnProperty("headstr")) {
+                    list.pop();
+                    data.total = list.length;
+                }
+                // // console.log(list);
+                if (list.length > 0) {
+                    let cellMapkey = Object.keys(list[0]);//id   username
+                    for (let c = 0; c < cellMapkey.length; c++) {
+                        let property = cellMapkey[c];//id   username
+                        let title = '通道' + c;
+                        if (c == 0) {
+                            title = "时间"
+                        }
+                        columnsArray.push({
+                            "title": title,
+                            "field": property,
+                            switchable: true,
+                            sortable: true
+                        });
+                    }
+                }
+                $.table.init({
+                    data: data,
+                    id: tableid,
+                    // url: "/system/gsn/qiangzhenDetail",
+                    showSearch: false,
+                    pagination: true, //是否分页
+                    striped: true,      //是否显示行间隔色
+                    // showExport: true,// 是否支持导出文件
+                    // exportTypes: ['txt', 'excel'],
+                    sidePagination: 'client', //server:服务器端分页|client：前端分页
+                    showRefresh: true,
+                    showToggle: true,
+                    pageSize: 15,
+                    // exportOptions: {
+                    //     // ignoreColumn: [6,7],  //忽略某一列的索引
+                    //     fileName: dataName + "_" + filepath.substring(filepath.lastIndexOf("\\") + 1, filepath.lastIndexOf(".")), //文件名称设置
+                    //     // worksheetName: '数据表', //表格工作区名称
+                    // },
+                    // showColumns: true,
+                    columns: columnsArray
+                });
+
+            }
+            // error: function () {
+            //     alert("错误");
+            // }
+        });
+    }
+
+    // 获取公共配置参数
+    function getPublic_config_map() {
+        $.ajax({
+            type: "post",
+            url: "/system/gsn/public_config",
+            // data: {file_path: filepath},
+            // json: 'callback',
+            success: function (res) {
+                publicConfigMap = res.data;
+            }
+        });
+    }
+
+    // 双时间
+    function twoTime(startTime, endTime) {
+        $('input[name="datetimes"]').daterangepicker({
+            timePicker: true,
+            timePickerSeconds: true,
+            timePicker24Hour: true,
+            "startDate": startTime,
+            "endDate": endTime,
+            // startDate: moment().startOf('hour'), endDate: moment().startOf('hour').add(32, 'hour'),
+            locale: { format: 'YYYY-MM-DD HH:mm:ss', applyLabel: "查询", cancelLabel: "取消" }
+        }).on('apply.daterangepicker', function (ev, picker) {
+            let datatime = ev.target.value;
+            localqiangzhenTimetable('', 'qiangzhen-table', datatime);
+        });
+    }
+
+    function twoTimev(startTime, endTime) {
+        $('input[name="datetimev"]').daterangepicker({
+            timePicker: true,
+            timePickerSeconds: true,
+            timePicker24Hour: true,
+            "startDate": startTime,
+            "endDate": endTime,
+            // startDate: moment().startOf('hour'), endDate: moment().startOf('hour').add(32, 'hour'),
+            locale: { format: 'YYYY-MM-DD HH:mm:ss', applyLabel: "查询", cancelLabel: "取消" }
+        }).on('apply.daterangepicker', function (ev, picker) {
+            let datatime = ev.target.value;
+            // localqiangzhenTimetable('', 'qiangzhen-table', datatime);
+            microseismiclisttable('microseismic-table', datatime)
+        });
+    }
+
+
+    // 加载
+    $(function () {
+        // 获取mqtt配置并批量订阅topic
+        getMqttsocketconfig();
+        // 获取公共配置
+        getPublic_config_map();
+        // 局部台站数据显示,并加载地图
+        gsnlisttable();
+        // 微震信息表加载
+        microseismiclisttable("microseismic-table");
+        // 绑定modal2和3、4的显示与隐藏事件；(显示历史峰值曲线，历史触发事件单条数据波线和单条数据table)
+        bindModalShowAndhideEvent();
+        //强震烈度图
+        // localqiangzhentables('', 'qiangzhen-table');
+        localqiangzhenTimetable('', 'qiangzhen-table')
+        // 订阅测点显示在线状态
+        // let topicArr = ["CDLG_0_D", "CDLG_1_D"];
+        setTimeout(function () {
+            subTopicArrAndSetinterval(topicArr);
+        }, 500);
+    });
+
+
+</script>

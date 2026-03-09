@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('菜单权限列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+                        <ul>
+                            <li>
+                                <label>菜单名称：</label>
+                                <input type="text" name="menuName"/>
+                            </li>
+                            <li>
+                                <label>父菜单ID：</label>
+                                <input type="text" name="parentId"/>
+                            </li>
+                            <li>
+                                <label>显示顺序：</label>
+                                <input type="text" name="orderNum"/>
+                            </li>
+                            <li>
+                                <label>请求地址：</label>
+                                <input type="text" name="url"/>
+                            </li>
+                            <li>
+                                <label>打开方式：</label>
+                                <input type="text" name="target"/>
+                            </li>
+                            <li>
+                                <label>菜单状态：</label>
+                                <input type="text" name="visible"/>
+                            </li>
+                            <li>
+                                <label>是否刷新：</label>
+                                <input type="text" name="isRefresh"/>
+                            </li>
+                            <li>
+                                <label>权限标识：</label>
+                                <input type="text" name="perms"/>
+                            </li>
+                            <li>
+                                <label>菜单图标：</label>
+                                <input type="text" name="icon"/>
+                            </li>
+                            <li>
+                                <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                                <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="system:menu:add">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+                <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="system:menu:edit">
+                    <i class="fa fa-edit"></i> 修改
+                </a>
+                <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="system:menu:remove">
+                    <i class="fa fa-remove"></i> 删除
+                </a>
+                <a class="btn btn-warning" onclick="$.table.exportExcel()" shiro:hasPermission="system:menu:export">
+                    <i class="fa fa-download"></i> 导出
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('system:menu:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('system:menu:remove')}]];
+        var prefix = ctx + "system/menu";
+
+        $(function() {
+            var options = {
+                url: prefix + "/list",
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                exportUrl: prefix + "/export",
+                // modalName: "菜单权限",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'menuId',
+                    title: '菜单ID1',
+                    visible: false
+                },
+                {
+                    field: 'menuName',
+                    title: '菜单名称'
+                },
+                {
+                    field: 'parentId',
+                    title: '父菜单ID'
+                },
+                {
+                    field: 'orderNum',
+                    title: '显示顺序'
+                },
+                {
+                    field: 'url',
+                    title: '请求地址'
+                },
+                {
+                    field: 'target',
+                    title: '打开方式'
+                },
+                {
+                    field: 'menuType',
+                    title: '菜单类型'
+                },
+                {
+                    field: 'visible',
+                    title: '菜单状态'
+                },
+                {
+                    field: 'isRefresh',
+                    title: '是否刷新'
+                },
+                {
+                    field: 'perms',
+                    title: '权限标识'
+                },
+                {
+                    field: 'icon',
+                    title: '菜单图标'
+                },
+                {
+                    field: 'remark',
+                    title: '备注'
+                },
+                {
+                    title: '操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        actions.push('<a class="btn btn-success btn-xs ' + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.menuId + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs ' + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.menuId + '\')"><i class="fa fa-remove"></i>删除</a>');
+                        return actions.join('');
+                    }
+                }]
+            };
+            $.table.init(options);
+        });
+    </script>
+</body>
+</html>

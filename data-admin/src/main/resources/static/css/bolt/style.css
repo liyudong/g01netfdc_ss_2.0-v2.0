@@ -1,0 +1,445 @@
+#main {
+    font-size: 17px;
+    width: 95%;
+    color: #2b86eee0;
+    margin: auto;
+    margin-top: 10px;
+    height: 86%;
+    padding-top: 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+}
+
+.content .ctop {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+}
+
+.content .clist {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    height: 28.5%;
+}
+
+.ctop .ltop {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    width: 17%;
+    height: 100%;
+    /*background-color: rgb(0 0 0 / 24%);*/
+    border: 1px solid rgb(41 115 229 / 71%);
+    box-shadow: 0 0 12px 0 0 12px rgb(31 28 211 / 33%);
+    border-radius: 6px;
+}
+
+.ctop .ltop .ltTitle {
+    width: 85%;
+    padding-left: 10px;
+    font-size: 14px;
+    margin: 0 auto 8px auto;
+    text-align: left;
+    border-bottom: 2px solid rgba(28, 79, 248, 0.425);
+    white-space: nowrap; /* 不换行 */
+    overflow: hidden; /* 超出部分隐藏 */
+    text-overflow: ellipsis; /* 超出部分用省略号表示 */
+    /* border-left: 1px solid rgb(28, 79, 248);
+    border-right: 1px solid rgb(28, 79, 248); */
+}
+
+.ctop .ltop .FansTree {
+    /*margin: auto;*/
+    width: 100%;
+    height: 60%;
+    /*background-color: rgba(39, 35, 243, 0.171);*/
+    /*background-image: url('../../img/bolt/Fans.png');*/
+    /*background-image: url('../../img/bolt/Fans.gif');*/
+    background-size: 100%;
+    background-repeat: no-repeat;
+    border-radius: 15px;
+}
+.footer .parli{
+    display: flex;
+    margin: 0 5%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    border-bottom: 1px solid;
+}
+
+.ctop .rtop {
+    width: 56%;
+    height: 100%;
+    /*background-color: rgb(0 0 0 / 24%);*/
+    border: 1px solid rgb(41 115 229 / 71%);
+    box-shadow: 0 0 12px 0 0 12px rgb(31 28 211 / 33%);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-content: center;
+}
+.ctop .rtop3 {
+    width: 25%;
+    height: 100%;
+    /*background-color: rgb(0 0 0 / 24%);*/
+    border: 1px solid rgb(41 115 229 / 71%);
+    box-shadow: 0 0 12px 0 0 12px rgb(31 28 211 / 33%);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-content: center;
+    position: relative;
+}
+.rtop2 {
+    width: 100%;
+    height: 100%;
+}
+.clist .llist {
+    width: 20%;
+    height: 100%;
+    /*background-color: rgb(0 0 0 / 24%);*/
+    border: 1px solid rgb(41 115 229 / 71%);
+    box-shadow: 0 0 12px 0 0 12px rgb(31 28 211 / 33%);
+    border-radius: 6px;
+}
+
+.clist .rlist {
+    width: 79.1%;
+    height: 100%;
+    /*background-color: rgb(0 0 0 / 24%);*/
+    border: 1px solid rgb(41 115 229 / 71%);
+    box-shadow: 0 0 12px 0 0 12px rgb(31 28 211 / 33%);
+    border-radius: 6px;
+}
+
+.rtop .Bolt {
+    text-align: center;
+    line-height: 16px;
+    width: 130px;
+    height: 130px;
+    background-image: url('../../img/bolt/bolt.png');
+    background-size: 100%;
+    background-repeat: no-repeat;
+    position: absolute;
+}
+
+.rtop .Bolta {
+    text-align: center;
+    line-height: 16px;
+    width: 130px;
+    height: 130px;
+    background-image: url('../../img/bolt/bolt.png');
+    background-size: 100%;
+    background-repeat: no-repeat;
+    position: absolute;
+}
+
+/* .rtop #greenicon{
+    background-image: url("../images/boltg.png");
+}
+.rtop #redicon{
+    background-image: url("../images/boltr.png");
+}
+.rtop #yellowicon{
+    background-image: url("../images/bolty.png");
+} */
+.rtop .beforeBolt {
+    /* margin-top: 12px;
+    margin-bottom: 0; */
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    position: relative;
+}
+.Blname{
+    position: absolute;
+    left: 65%;
+    top: 88%;
+}
+.Brname{
+    position: absolute;
+    left: 65%;
+    top: 88%;
+}
+
+.rtop .atferBolt {
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    position: relative;
+}
+
+
+.rlist .rotatelist {
+    width: 100%;
+    height: 75%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+}
+
+.rlist .rotatelist .rotateE {
+    width: 10%;
+    height: 100%;
+    border: 1px solid rgb(41 115 229 / 71%);
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    margin-right: 3px;
+}
+
+.rlist .rotatelist .rotateE .rEtop {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    height: 80%;
+    border-bottom: 1px solid rgb(41 115 229 / 71%);
+    position: relative;
+    overflow: hidden;
+}
+
+.rlist .rotatelist .rotateE .rEbommot {
+    width: 100%;
+    height: 20%;
+    text-align: center;
+    color: #68a9f3d5;
+    font-size: 18px;
+}
+
+.a {
+    height: 88%;
+    font-size: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: right;
+    line-height: 14px;
+}
+
+.b {
+    position: absolute;
+    right: 8%;
+    width: 65%;
+    /*margin-top: 5px;*/
+    margin-top: 11px;
+    /*height: 95%;*/
+    height: 90%;
+    background: linear-gradient(to top, rgb(19, 2, 253) 3%, rgba(153, 147, 238, 0.452) 1%);
+    background-size: 100% 17%;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+}
+
+.c {
+    top: 100%;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 0, 0, 0.705);
+    background-size: 100% 20%;
+    border-radius: 5px;
+    border-top: 1px solid #fff;
+    transform: translateY(0);
+    position: relative;
+}
+.d {
+    top: 100%;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 0, 0, 0.705);
+    background-size: 100% 20%;
+    border-radius: 5px;
+    border-top: 1px solid #fff;
+    transform: translateY(0);
+    position: relative;
+}
+
+.redc {
+    background-color: rgba(255, 0, 0, 0.705);
+}
+
+.greenc {
+    background-color: rgba(0, 255, 13, 0.637);
+}
+
+.yellowc {
+    background-color: rgba(255, 251, 0, 0.616);
+}
+
+.c:before {
+    width: 100%;
+    text-align: center;
+    position: absolute;
+    top: -16px;
+    content: attr(data-content-before);
+    color: rgb(255, 255, 255);
+    font-size: 12px;
+}
+.d:before {
+    width: 100%;
+    text-align: center;
+    position: absolute;
+    top: -20px;
+    content: attr(data-content-before);
+    color: rgb(255, 255, 255);
+    font-size: 16px;
+}
+
+/* 时间插件 */
+.boltname {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 30px;
+    color: aqua;
+    margin: 0 15%;
+    border-bottom: 1px solid rgb(17, 93, 255);
+}
+
+.summaryTime {
+    width: 38%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+.startTime{
+
+}
+@media screen and (max-width: 1336px) {
+    .rtop .Bolt{
+        width: 100px;
+        height: 100px;
+    }
+    .rtop .Bolta{
+        width: 100px;
+        height: 100px;
+    }
+    #main{
+        font-size: 14px;
+    }
+}
+
+
+.fanlist {
+    position: absolute;
+    z-index: 999;
+    background-color: #0a102400;
+    text-align: center;
+    /* display: grid;
+    grid-template-columns: repeat(2, 50%);
+    grid-row-gap: 10px; */
+    justify-items: center;
+    /* overflow-y: scroll; */
+}
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+::-webkit-scrollbar-thumb {
+    background-color: rgb(37 112 157);
+    border-radius: 5px;
+}
+::-webkit-scrollbar-track {
+    background-color: rgba(0,0,0,0.2);
+    box-shadow: inset 0px 0px 0px 1px #51ddf35e;
+    border-radius: 4px;
+}
+.abc {
+    width: 120px;
+    cursor:pointer;
+    color: #499aee;
+    height: 50px;
+    line-height: 50px;
+    background-color: rgb(18 36 104 / 32%);
+    border-radius: 10%;
+    border: 1px solid #175f9d;
+}
+
+#game-container{
+    width: 100%;
+    height: 100%;
+}
+
+@media screen and (max-width: 1561px) {
+    .a{
+        display: none;
+    }
+    .abc {
+        width: 77px;
+    }
+    .c:before{
+        top: -14px;
+        left: -6px;
+        font-size: 12px;
+    }
+    .d:before{
+        top: -16px;
+        left: -2px;
+        font-size: 12px;
+    }
+}
+
+@media screen and (max-width: 1371px) {
+    .b{
+        height: 87%;
+    }
+}
+@media screen and (max-width: 1182px) {
+    .b{
+        height: 84%;
+    }
+}
+@media screen and (max-width: 1158px) {
+    .b{
+        height: 82%;
+    }
+}
+.ctop .ltop .controlbtn {
+    white-space: nowrap;
+    width: 85%;
+    padding-left: 10px;
+    margin: 0 auto 8px auto;
+    text-align: left;
+    font-size: 16px;
+    border-bottom: 2px solid rgba(28, 79, 248, 0.425);
+    /* border-left: 1px solid rgb(28, 79, 248);
+    border-right: 1px solid rgb(28, 79, 248); */
+}
+.reportlist .blk{
+    width: 100%;
+    height: 20%;
+    border-bottom: 1px solid #fff8e1;
+}
+.clk{
+    margin-top: 5px;
+    margin-left: 10px;
+}
+.dlk{
+    margin: 0 15px;
+}

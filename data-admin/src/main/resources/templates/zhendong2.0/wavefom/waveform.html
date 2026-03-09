@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        .main {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: row;
+            /* background-color: #090504; */
+            /* background: url('./dist/img/bg.png'); */
+        }
+
+        h2 {
+            color: #b2b6ee !important;
+            margin-top: 10px;
+            margin-left: 40px;
+        }
+
+        .leftcontent {
+            width: 280px;
+            height: 100%;
+            line-height: 100%;
+            background-color: #0f1d36;
+            border-top-right-radius: 22px;
+            border-bottom-right-radius: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-right: #0f1d36 1px solid;
+            box-shadow: 1px 5px 20px #2734a865
+        }
+
+        .leftmain {
+            width: 280px;
+            height: 90%;
+            background-color: #17253f;
+            /* border-radius: 5px; */
+            border-top: 1px solid #2f3b53;
+            border-bottom: 1px solid #2f3b53;
+        }
+
+        .rightcontent {
+            flex: 1;
+            height: 100%;
+            /* background-color: #3a3a4f; */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rightmain {
+            width: 100%;
+            height: 99%;
+            /* background-color: #f0f0f4; */
+            border-radius: 5px;
+            margin-top: 2px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rightmain .righttop {
+            width: 100%;
+            height: 56%;
+            /* background-color: #3a3a4f; */
+            /* border-radius: 5px; */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px #698fda dotted;
+        }
+
+        .rightmain .rightbottom {
+            width: 100%;
+            height: 43%;
+            /* background-color: #3a3a4f; */
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .righttitlet {
+            width: 100%;
+            height: 100px;
+            /* background-color: #d3d3ed; */
+        }
+
+        .rightechartst {
+            width: 100%;
+            flex: 1;
+            /* background-color: #3a3a4f; */
+        }
+
+        .righttitleb {
+            width: 100%;
+            height: 60px;
+            /* background-color: #d3d3ed; */
+        }
+
+        .rightechartsb {
+            width: 100%;
+            flex: 1;
+            /* background-color: #3a3a4f; */
+        }
+
+        #chartContainer {
+            width: calc(100% - 150px);
+            height: calc(100% - 30px);
+            margin: 0 auto;
+            border: 1px solid #c4dce565;
+            /* background-color: #67626142; */
+            border-radius: 5px;
+            /* box-shadow: 1px 3px 10px #3abff365 */
+        }
+
+        #chartContainer2 {
+            width: calc(100% - 150px);
+            height: calc(100% - 30px);
+            margin: 0 auto;
+            border: 1px solid #c4dce565;
+            /* background-color: #67626142; */
+            border-radius: 5px;
+            /* box-shadow: 1px 3px 10px #3abff365 */
+        }
+
+        .ztree li a {
+            color: #d1d3d9 !important
+        }
+    </style>
+    <!-- <link rel="stylesheet" th:href="@{/css/bolt/ztree/demo.css}">
+    <link rel="stylesheet" th:href="@{/css/bolt/ztree/zTreeStyle.css}">
+    <script type="text/javascript" th:src="@{/js/jquery.min.js}"></script>
+    <script type="text/javascript" th:src="@{/js/bolt/zTree/jquery.ztree.core.js}"></script> -->
+
+    <!-- <link rel="stylesheet" href="./dist/demo.css" type="text/css"> -->
+    <link rel="stylesheet" href="./dist/zTreeStyle/zTreeStyle.css" type="text/css">
+    <script type="text/javascript" src="./dist/jquery-1.4.4.min.js"></script>
+    <script type="text/javascript" src="./dist/jquery.ztree.core.js"></script>
+    <script src="./dist/echarts.min.js"></script>
+    <script src="./dist/ws.js"></script>
+</head>
+
+<body>
+    <div class="main">
+        <div class="leftcontent">
+            <div class="leftmain">
+                <div class="leftTree ztree"></div>
+            </div>
+        </div>
+        <div class="rightcontent">
+            <div class="rightmain">
+                <div class="righttop">
+                    <div class="righttitlet">
+                        <h2>时程波形</h2>
+                    </div>
+                    <div class="rightechartst">
+                        <div id="chartContainer"></div>
+                    </div>
+                </div>
+                <div class="rightbottom">
+                    <div class="righttitleb">
+                        <h2>自功率谱图</h2>
+                    </div>
+                    <div class="rightechartsb">
+                        <div id="chartContainer2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        var setting = {
+            data: {
+                simpleData: {
+                    enable: true
+                }
+            },
+            callback: {
+                onClick: onClick
+            },
+            view: {
+                fontCss: getFont,
+                nameIsHTML: true
+            }
+        };
+        function onClick() {
+            console.log('123');
+        }
+        function getFont(treeId, node) {
+            return node.font ? node.font : {};
+        }
+        var zNodes = [
+            { id: 1, pId: 0, name: "GNSS计量", open: true },
+            { id: 11, pId: 1, name: "移动站15006", open: true },
+            { id: 12, pId: 1, name: "移动站15005", open: true },
+            { id: 13, pId: 1, name: "QA4G", open: true },
+            { id: 14, pId: 1, name: "路基压实133", open: true },
+            { id: 15, pId: 1, name: "G3D", open: true },
+            { id: 111, pId: 11, name: '位移', open: true },
+            { id: 121, pId: 12, name: '位移', open: true },
+            { id: 131, pId: 13, name: '倾角端口15022', open: true },
+            { id: 141, pId: 14, name: 'AG加速度', open: true },
+            { id: 151, pId: 15, name: '加速度', open: true },
+            { id: 1111, pId: 111, name: '高程', open: true },
+            { id: 1112, pId: 111, name: '经度', open: true },
+            { id: 1113, pId: 111, name: '纬度', open: true },
+            { id: 1114, pId: 111, name: '高度', open: true },
+            { id: 1115, pId: 111, name: '东西', open: true },
+            { id: 1116, pId: 111, name: '南北', open: true },
+            { id: 1121, pId: 121, name: '高程', open: true },
+            { id: 1122, pId: 121, name: '经度', open: true },
+            { id: 1123, pId: 121, name: '纬度', open: true },
+            { id: 1124, pId: 121, name: '高度', open: true },
+            { id: 1125, pId: 121, name: '东西', open: true },
+            { id: 1126, pId: 121, name: '南北', open: true },
+            { id: 1131, pId: 131, name: '高程', open: true },
+            { id: 1132, pId: 131, name: '经度', open: true },
+            { id: 1133, pId: 131, name: '纬度', open: true },
+            { id: 1141, pId: 141, name: '高度', open: true },
+            { id: 1142, pId: 141, name: '东西', open: true },
+            { id: 1143, pId: 141, name: '南北', open: true },
+            { id: 1151, pId: 151, name: '高程', open: true },
+            { id: 1152, pId: 151, name: '经度', open: true },
+            { id: 1153, pId: 151, name: '纬度', open: true },
+            { id: 1154, pId: 151, name: '高度', open: true },
+            { id: 1155, pId: 151, name: '东西', open: true },
+            { id: 1156, pId: 151, name: '南北', open: true },
+
+        ];
+        $(document).ready(function () {
+            $.fn.zTree.init($(".leftTree"), setting, zNodes);
+        });
+
+
+        var myChart = echarts.init(document.getElementById('chartContainer'));
+        var myChart2 = echarts.init(document.getElementById('chartContainer2'));
+        function randomData() {
+            now = new Date(+now + oneDay);
+            value = value + Math.random() * 21 - 10;
+            return {
+                name: now.toString(),
+                value: [
+                    [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('/'),
+                    Math.round(value)
+                ]
+            };
+        }
+        let data = [];
+        let now = new Date(1997, 9, 3);
+        let oneDay = 24 * 3600 * 1000;
+        let value = Math.random() * 1000;
+        for (var i = 0; i < 30; i++) {
+            data.push(randomData());
+        }
+        option = {
+            // title: {
+            //     text: 'Dynamic Data & Time Axis'
+            // },
+            tooltip: {
+                trigger: 'axis',
+                formatter: function (params) {
+                    params = params[0];
+                    var date = new Date(params.name);
+                    return (
+                        date.getDate() +
+                        '/' +
+                        (date.getMonth() + 1) +
+                        '/' +
+                        date.getFullYear() +
+                        ' : ' +
+                        params.value[1]
+                    );
+                },
+                axisPointer: {
+                    animation: false
+                }
+            },
+            xAxis: {
+                type: 'time',
+                splitLine: {
+                    show: true
+                }
+            },
+            yAxis: {
+                type: 'value',
+                boundaryGap: [0, '100%'],
+                splitLine: {
+                    show: false
+                }
+            },
+            series: [
+                {
+                    name: 'Fake Data',
+                    type: 'line',
+                    showSymbol: false,
+                    data: data,
+                    // lineStyle: {
+                    //     color: '#fdd132'
+                    // },
+
+                    smooth: true,
+                    lineStyle: {
+                        width: 3,
+                        shadowColor: '#d3973dbf',
+                        shadowBlur: 5,
+                        shadowOffsetY: 4
+                    },
+                    itemStyle: {
+                        color: '#d3973dbf',
+                        borderWidth: 6,
+                        borderColor: '#d3973dbf',
+                        shadowColor: '#d3973dbf',
+                        shadowBlur: 5,
+                        shadowOffsetY: 4
+                    }
+                }
+            ]
+        };
+        myChart.setOption(option);
+        myChart2.setOption(option);
+        setInterval(function () {
+            for (var i = 0; i < 2; i++) {
+                data.shift();
+                data.push(randomData());
+            }
+            myChart.setOption({
+                series: [
+                    {
+                        data: data
+                    }
+                ]
+            });
+            myChart2.setOption({
+                series: [
+                    {
+                        data: data
+                    }
+                ]
+            });
+        }, 1000);
+    </script>
+</body>
+
+</html>

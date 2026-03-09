@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org"
+      xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+   <meta http-equiv="refresh" content="20">
+<!--  <meta http-equiv="refresh" content="20">
+-->
+    <script src="/js/jquery.min.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/moment.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/bootstrap.min.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/bootstrap-paginator.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/jquery.liMarquee.js" type="text/javascript"
+            charset="utf-8"></script>
+    <th:block th:include="include :: header('风机列表页')"/>
+    <!--    <th:block th:include="include :: header('百度ECharts')"/>-->
+    <script src="/js/echarts.min.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script th:src="@{/ajax/libs/layer/layer.min.js}"></script>
+    <script th:src="@{/ajax/libs/layui/layui.js}"></script>
+    <script src="/js/toastr.min.js" type="text/javascript"></script>
+    <title>风电评估结论</title>
+    <!--suppress CssUnknownTarget -->
+    <link rel="stylesheet" href="/css/liMarquee.css">
+    <!--suppress CssUnknownTarget -->
+    <style type="text/css">
+        /*边框动画*/
+        @keyframes animated-border {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+            }
+            100% {
+                box-shadow: 0 0 0 5px rgb(215, 245, 217);
+            }
+        }
+
+        .col-md-5ths {
+            /*background-image: url('/img/grey-bg.jpg');*/
+            padding: 1px;
+            width: 16.6%;
+            float: none; /*摆脱块级元素和行内元素的限制*/
+            /*display: inline;*/
+            /*padding-bottom:36% !important;*/
+        }
+
+        .row {
+            padding: 5px;
+            /*设置里面的div等高 个浏览器兼容性*/
+            display: -webkit-box; /* Chrome 4+, Safari 3.1, iOS Safari 3.2+ */
+            display: -moz-box; /* Firefox 17- */
+            display: -webkit-flex; /* Chrome 21+, Safari 6.1+, iOS Safari 7+, Opera 15/16 */
+            display: -moz-flex; /* Firefox 18+ */
+            display: -ms-flexbox; /* IE 10 */
+            display: flex; /* Chrome 29+, Firefox 22+, IE 11+, Opera 12.1/17/18, Android 4.4+ */
+        }
+
+        .matrix {
+            padding: 5px 5px 5px 5px;
+            /*max-height: 100%; !*设置等高值*!*/
+            /*background-image: url('/img/fan.gif');*/
+            float: left;
+        }
+
+        #div1 {
+            margin: 1 1 1 1;
+            /*display: inline-block;*/
+            /*vertical-align: bottom;*/
+
+
+        }
+
+        .ibox {
+            animation: animated-border 1.5s infinite;
+            margin: 0 0 1px;
+            /*border-radius: 2px;*/
+            /*display: inline-block;*/
+            /*vertical-align: bottom;*/
+        }
+
+        .fname {
+            /*border-radius: 10px;*/
+            font-size: 14px;
+        }
+
+        .fname:hover {
+            cursor: pointer;
+        }
+
+        .fvalue {
+            font-size: 12px;
+            font-family: Consolas;
+            border-bottom: 1px solid;
+            border-color: #faebe1;
+            padding-left: 2em;
+            /*color: #de7804;*/
+        }
+
+        /*鼠标移动变色*/
+        .fvaluetr :hover {
+            border-radius: 10px; /*圆角*/
+            cursor: pointer;
+            background-color: wheat !important;
+        }
+
+
+        .hh {
+            display: inline;
+        }
+
+        body {
+            width: 100%;
+            height: 100%;
+            background-image: url('/img/grey-bg.jpg');
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            background-repeat: repeat;
+        }
+
+        div {
+            /*设置所有div为圆角*/
+            border-radius: 10px;
+            padding: 0px 0px 0px 0px;
+        }
+
+        table {
+            /*设置所有table为圆角*/
+            border-collapse: separate;
+            table-layout: fixed;
+            word-break: break-all;
+            width: 100%;
+        }
+
+        .dowebok {
+            background-image: url('/img/grey-bg.jpg');
+            min-height: 92vmin;
+        }
+
+        .img-gif {
+            position: relative;
+            height: 80px;
+            width: 80px;
+            bottom: 2px;
+            /*float: left;*/
+        }
+
+        .fantext {
+            /*background-image: url('/img/grey-bg.jpg');*/
+            float: bottom;
+            color: rgba(84, 81, 81, 0.87);
+            font-weight: bold;
+            /*padding: 5px 5px 5px 5px;*/
+            /*display: block;*/
+            /*white-space: nowrap; !*强制span不换行*!*/
+            /*display: inline-block; !*将span当做块级元素对待*!*/
+            /*width:150px;*/
+            /*position: relative;*/
+            /*top: 30px;*/
+        }
+
+        .ibox-title {
+            -moz-border-bottom-colors: none;
+            -moz-border-left-colors: none;
+            -moz-border-right-colors: none;
+            -moz-border-top-colors: none;
+            background-color: #ffffff;
+            border-color: #e7eaec;
+            -webkit-border-image: none;
+            -o-border-image: none;
+            border-image: none;
+            border-style: solid solid none;
+            border-width: 0px 0px 0;
+            color: inherit;
+            margin-bottom: 0;
+            padding: 0px 1px 0px 0px;
+            min-height: 80px;
+        }
+
+        .ibox-content {
+            background-color: #fff;
+            color: inherit;
+            padding: 15px 0px 15px 0px;
+            border-color: #e7eaec;
+            -webkit-border-image: none;
+            -o-border-image: none;
+            border-image: none;
+            border-style: solid solid none;
+            border-width: 1px 0
+        }
+    </style>
+<!--    <script>-->
+<!--        alert(1)-->
+<!--    </script>-->
+    <link rel="stylesheet" type="text/css" href="/css/toastr.css"/>
+</head>
+<body class="gray-bg">
+<!--<th:block th:include="include :: datatotal"/>-->
+<div class="row">
+    <div class="col-sm-2">
+        <div class="ibox">
+            <div class="ibox-content"><h4 id="yTotal" class="hh" th:text="'叶片共:'+${data.leafTotalCount}">0</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="yWarn" class="hh" style="color:#fa6304;" th:text="${data.leafWarnCount}">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="ibox">
+            <div class="ibox-content">
+                <h4 id="jTotal" class="hh" th:text="'机组共:'+${data.unitTotalCount}">0</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="jWarn" class="hh" style="color:#fa6304;" th:text="${data.unitWarnCount}">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="ibox">
+            <div class="ibox-content" style="border-radius:15px;">
+                <h4 id="fTotal" class="hh" th:text="'法兰盘共:'+${data.deviceHardwareTotalCount}">0</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="fWarn" class="hh" style="color:#fa6304;" th:text="${data.deviceHardwareWarnCount}">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="ibox">
+            <div class="ibox-content">
+                <h4 id="jtTotal" class="hh" th:text="'基础和塔筒共:'+${data.baseTotalCount}"></h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="jtWarn" class="hh" style="color:#fa6304;" th:text="${data.baseWarnCount}">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="ibox">
+            <div class="ibox-content">
+                <h4 id="jtTotal" class="hh" th:text="'螺栓总数：'+${data.boltTotalCount}">0</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="jtWarn" class="hh" style="color:#fa6304;" th:text="${data.boltWarnCount}">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--<marquee onmouseover=this.stop() onmouseout=this.start() direction="up" scrollamount="10">-->
+<div class="dowebok">
+
+    <div id="div1">
+        <div  th:each="item,status:${data.fanStatisticList}" th:if="${status.index % 6== 0}" class="row">
+            <div th:each="fanView:${data.fanStatisticList.subList(status.index, status.index + 6 > data.fanStatisticList.size() ? data.fanStatisticList.size() : status.index + 6)}" class="col-md-5ths">
+
+
+
+                <div class="ibox">
+                    <div class="ibox-title">
+                        <table style="table-layout:inherit;width: 100%;">    <tbody><tr>     <td rowspan="2" style="width: 80px;">      <img class="img-gif img-circle" src="/img/fan.gif" alt="">     </td>     <td style="vertical-align: top;padding: 5px 0px 0px 0px;">      <h5 style="color:#1b7e01;white-space: nowrap" th:text="${fanView.name}"></h5>
+                        </td>     <td>      <i class="fa fa-cog fa-spin fa-3x fa-fw" style="float: right;color:#fa6304"></i>
+                            <em style="color:#fa6304;float: right;">警告</em>      </td>    </tr>    <tr>     <td colspan="2" style="height: 40px;">      <span class="fantext" id="">常规风机</span>
+                        </td>    </tr>  </tbody></table> </div>
+                    <div class="ibox-content matrix">
+                        <div class="media">
+                            <div class="media-right">
+                                <table >      <tbody>
+                                </tbody>
+                                    <tr>
+                                        <td class="fname">
+                                            叶片        </td>
+                                    </tr>
+                                    <tr class="fvaluetr" data-toggle="modal" data-target="#fanChartModal">
+                                        <td class="fvalue" style="color: #f00">
+                                            <p th:if="${fanView.leaf!=null}"  th:utext="${fanView.leaf.desc}"></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fname">
+                                            机组        </td>
+                                    </tr>
+                                    <tr class="fvaluetr" data-toggle="modal" data-target="#fanChartModal" >
+                                        <td class="fvalue" style="color: #f00">
+                                            <p th:if="${fanView.unit!=null}" th:utext="${fanView.unit.desc}"></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fname">
+                                            法兰盘        </td>
+                                    </tr>
+                                    <tr class="fvaluetr" data-toggle="modal" data-target="#fanChartModal">
+                                        <td class="fvalue" style="color: #1b7e01">
+                                            <p th:if="${fanView.deviceHardware!=null}" th:utext="${fanView.deviceHardware.desc}"></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fname">
+                                            基础和塔筒        </td>
+                                    </tr>
+                                    <tr class="fvaluetr" data-toggle="modal" data-target="#fanChartModal" >
+                                        <td class="fvalue" style="color: #1b7e01">
+                                            <p th:if="${fanView.base!=null}" th:utext="${fanView.base.desc}">
+                                            </p>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="fname">
+                                            螺栓        </td>
+                                    </tr>
+                                    <tr class="fvaluetr" data-toggle="modal" >
+                                        <td class="fvalue" style="color: #1b7e01">
+
+
+                                            </p>
+
+                                            <p  th:if="${fanView.statisticBean!=null}">
+                                                螺栓监测总数： [[${fanView.statisticBean.boltCount}]]
+                                            </p>
+                                            <p  th:if="${fanView.statisticBean!=null}" style="color:red;">
+                                              螺栓松动数量:  [[${fanView.statisticBean.boltWarnCount}]]
+                                            </p>
+
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div></div>
+
+
+
+</body>
+</html>

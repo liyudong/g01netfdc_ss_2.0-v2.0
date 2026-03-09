@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.data.system.mapper.GsnVibrationEventMapper">
+
+    <resultMap type="GsnVibrationEvent" id="GsnVibrationEventResult">
+        <id property="eventId" column="event_id"/>
+        <result property="eventLevel" column="event_level"/>
+        <result property="eventTime" column="event_time"/>
+        <result property="eventLatitude" column="event_latitude"/>
+        <result property="eventLongitude" column="event_longitude"/>
+        <result property="eventDepth" column="event_depth"/>
+        <result property="eventLocation" column="event_location"/>
+        <result property="historyFlg" column="history_flg"/>
+    </resultMap>
+
+    <sql id="selectGsnVibrationEventVo">
+        select event_id,
+               event_level,
+               event_time,
+               event_latitude,
+               event_longitude,
+               event_depth,
+               event_location,
+               history_flg
+        from gsn_vibration_event
+    </sql>
+
+    <!-- 查询条件 -->
+    <sql id="sqlWhereSearch">
+        <where>
+            <if test="eventTime != null">
+                and event_time >= #{eventTime}
+            </if>
+            <if test="eventLevelRange != null">
+                and event_level between #{eventLevelRange[0],javaType=double} and #{eventLevelRange[1],javaType=double}
+            </if>
+            <if test="eventTime == null and eventLevelRange == null">
+                and history_flg = 0
+            </if>
+        </where>
+    </sql>
+
+    <sql id="sqlWhereSearchById">
+        <where>
+            <if test="eventId != null">
+                and event_id = #{eventId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectGsnVibrationEvent" parameterType="GsnVibrationEvent" resultMap="GsnVibrationEventResult">
+        <include refid="selectGsnVibrationEventVo"/>
+        <include refid="sqlWhereSearch"/>
+        order by event_time desc
+    </select>
+
+    <select id="selectGsnVibrationEventById" parameterType="GsnVibrationEvent" resultMap="GsnVibrationEventResult">
+        <include refid="selectGsnVibrationEventVo"/>
+        <include refid="sqlWhereSearchById"/>
+    </select>
+
+    <insert id="insertGsnVibrationEvent" parameterType="GsnVibrationEvent">
+        insert into gsn_vibration_event (
+        <if test="eventId != null">event_id,</if>
+        event_level, event_time, event_latitude, event_longitude, event_depth, event_location,history_flg
+        )values(
+        <if test="eventId != null">#{eventId},</if>
+        #{eventLevel},#{eventTime},#{eventLatitude},#{eventLongitude},#{eventDepth},#{eventLocation},#{historyFlg}
+        )
+    </insert>
+    <update id="updateGsnVibrationEvent" parameterType="GsnVibrationEvent">
+        update gsn_vibration_event
+        <set>
+            <if test="eventLevel != null and eventLevel != ''">event_level = #{eventLevel},</if>
+            <if test="eventTime != null and eventTime != ''">event_time = #{eventTime},</if>
+            <if test="eventLatitude != null and eventLatitude != ''">event_latitude = #{eventLatitude},</if>
+            <if test="eventLongitude != null and eventLongitude != ''">event_longitude = #{eventLongitude},</if>
+            <if test="eventDepth != null and eventDepth != ''">event_depth = #{eventDepth},</if>
+            <if test="eventLocation != null">event_location = #{eventLocation},</if>
+            <if test="historyFlg != null">history_flg = #{historyFlg},</if>
+        </set>
+        where event_id = #{eventId}
+    </update>
+    <update id="updateHistoryFlg" parameterType="java.util.List">
+        update gsn_vibration_event
+        set history_flg = 1
+        where history_flg = 0 and event_id not in
+        <foreach collection="list" item="id" index="index" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
+    <select id="selectQiangzhenItemStatisticsList" parameterType="String" resultType="java.util.LinkedHashMap">
+        SELECT DATENAME(year,t.[时间]) + '年' + DATENAME(month,t.[时间]) + '月' timeAxis,
+               COUNT(1)                                                   total,
+               max([烈度值度])                                                maxL
+        FROM qiangzhen t(NOLOCK)
+        WHERE t.[时间] BETWEEN
+                  dateadd(year,-1, getdate())
+                  AND
+                  getdate()
+        GROUP BY DATENAME(year,t.[时间]), DATENAME(month,t.[时间])
+        ORDER BY CONVERT(INT, DATENAME(YEAR,t.[时间])), CONVERT(INT, DATENAME(month,t.[时间]));
+    </select>
+
+    <select id="getQiangzhentable" parameterType="String" resultType="java.util.LinkedHashMap">
+        SELECT RTRIM(t.[监测仪或测点编号]) AS name,
+                     RTRIM(t.[时间]) AS [time],
+                     RTRIM(t.[数据文件路径]) AS filepath,
+                     RTRIM(t.[烈度值度]) AS intensity,
+                     RTRIM(t.[各方向最大加速度g]) AS max_acceleration,
+                     RTRIM(t.[各方向最大振动速度厘米每秒]) AS max_vibration_velocity,
+                     RTRIM(t.[各方向最大位移mm]) AS max_displacement,
+                     RTRIM(t.[安全评估等级]) AS safety_assessment_level,
+                     RTRIM(t.[高级报告路径]) AS advanced_report_path
+        FROM
+            dbo.qiangzhen AS t
+        order by 2 desc
+    </select>
+</mapper>

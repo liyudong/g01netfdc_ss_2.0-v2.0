@@ -1,0 +1,111 @@
+database_username: sa
+database_password: shiyan2020
+#环境配置
+server:
+  # 服务器的HTTP端口，默认为8088
+  port: 8088
+#配置风电场名称
+fan_project_name: 天山国际创业园
+#微震震源文件配置
+microseismic_file_path: D:/地震监测/震源信息.txt
+#mqtt配置(127.0.0.1代表本机)
+#mqtt_ip: 192.168.3.64
+#mqtt_username: zcdz
+#mqtt_password: zcdz@tsqk
+
+structural_Vibration_File:  file:///C:/结构震动监测数据接收参数/数据接收软件参数配置文件.txt
+# 数据源配置
+spring:
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    druid:
+      # 主库
+      #192.168.3.175
+      master:
+                url: jdbc:sqlserver://192.168.3.3:1433;SelectMethod=cursor;DatabaseName=bolt;trustServerCertificate=true;
+                username: ${database_username}
+                password: ${database_password}
+#        url: jdbc:sqlserver://127.0.0.1:1433;SelectMethod=cursor;DatabaseName=bolt
+#        username: sa
+#        password: 1234567
+      initialSize: 5
+      # 最小连接池数量
+      minIdle: 10
+      # 最大连接池数量
+      maxActive: 20
+      # 配置获取连接等待超时的时间
+      maxWait: 60000
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+      timeBetweenEvictionRunsMillis: 60000
+      # 配置一个连接在池中最小生存的时间，单位是毫秒
+      minEvictableIdleTimeMillis: 300000
+      # 配置一个连接在池中最大生存的时间，单位是毫秒
+      maxEvictableIdleTimeMillis: 900000
+      # 配置检测连接是否有效
+      validationQuery: SELECT 1
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+        # webStatFilter:
+      # enabled: true
+      statViewServlet:
+        enabled: true
+        # 设置白名单，不填则允许所有访问
+        allow:
+        url-pattern: /druid/*
+        # 控制台管理用户名和密码
+        login-username:
+        login-password:
+      filter:
+        stat:
+          # enabled: true
+          # 慢SQL记录
+          log-slow-sql: true
+          slow-sql-millis: 1000
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+  activemq:
+    broker-url: tcp://127.0.0.1:61616
+      #broker-url: tcp://192.168.0.9:61616
+    user: admin
+    password: admin
+    packages:
+      trust-all: true
+
+# 项目相关配置
+data:
+  # 实例演示开关
+  demoEnabled: false
+  #监测类型 0=地震 1=风电 2=纳子峡
+  monitortype: 1
+  #历史峰值曲线查询的特征值名称(峰峰值,有效值,均值,主频率值)
+  history_column: 峰峰值
+  #历史峰值曲线查询的数据条数
+  history_data_long: 1000
+  #是否起动vertx_connector监测设备(如果开启注意需要配置vertx_connector2下的config相关配置)
+  vertx_tcp_run: true
+
+  #是否起动vertx_connector监测设备(如果开启注意需要配置vertx_connector2下的config相关配置)
+  run_app_name: vertx_connector2.0_setup\Blot_vertx.exe
+  device_data_queue: device.data
+
+
+
+
+
+netty:
+  server:
+    port: 60000
+bolt:
+  round:
+    up_graduation: 200
+    bottom_graduation: 100
+  single:
+     send_interval : 1000
+
+
+
+

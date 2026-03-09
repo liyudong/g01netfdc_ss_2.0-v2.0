@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.data.system.mapper.QiangzhenDeviceModelMapper">
+
+	<!--查询-->
+	<select id="queryList" parameterType="String" resultType="com.data.system.domain.QiangzhenDeviceModel">
+		select
+			id, name, url
+		from dbo.qiangzhen_device_model
+		<where>
+			<if test="qiangzhenDeviceModel.id != null ">
+				and id = #{qiangzhenDeviceModel.id}
+			</if>
+			<if test="qiangzhenDeviceModel.name != null and qiangzhenDeviceModel.name != '' ">
+				and name = #{qiangzhenDeviceModel.name}
+			</if>
+		</where>
+	</select>
+
+	<!--新增-->
+	<insert id="add" parameterType="com.data.system.domain.QiangzhenDeviceModel">
+		insert into dbo.qiangzhen_device_model(name, url)
+		values( #{qiangzhenDeviceModel.name}, #{qiangzhenDeviceModel.url})
+	</insert>
+
+	<!--更新-->
+	<update id="update" parameterType="com.data.system.domain.QiangzhenDeviceModel">
+		update dbo.qiangzhen_device_model
+		<set>
+			<if test="qiangzhenDeviceModel.name != null and qiangzhenDeviceModel.name != '' ">
+				name = #{qiangzhenDeviceModel.name},
+			</if>
+			<if test="qiangzhenDeviceModel.url != null and qiangzhenDeviceModel.url != '' ">
+				url = #{qiangzhenDeviceModel.url},
+			</if>
+		</set>
+		where id = #{qiangzhenDeviceModel.id}
+	</update>
+
+	<delete id="del" parameterType="int">
+		delete from dbo.qiangzhen_device_model where id = #{id}
+	</delete>
+
+</mapper>

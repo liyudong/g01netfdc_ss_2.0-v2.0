@@ -1,0 +1,208 @@
+/*地图标题*/
+.BMap_bubble_title {
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: left;
+    /*padding-left: 5px;*/
+    padding-top: 5px;
+    /*border-bottom:1px solid gray;*/
+    background-color: #d69563ff;
+}
+
+/* 消息内容 */
+.BMap_bubble_center {
+    /*padding-left: 5px;*/
+    padding-top: 1px !important;
+    /*padding-bottom: 10px;*/
+
+    background-color: #faebe1;
+}
+
+/*一层div样式*/
+.BMap_bubble_pop {
+    background-color: rgba(255, 255, 255, 0) !important;
+    border: 0 !important;
+    padding: 0px !important;
+}
+/*提示列名加粗*/
+.opts_style {
+    /*padding-left: 5px;*/
+    font-weight: bolder;
+}
+/* 内容 */
+/*.BMap_pop div:nth-child(9) {*/
+/*    top: 35px !important;*/
+/*    border-radius: 7px;*/
+/*}*/
+
+/* 左上角删除按键 */
+/*.BMap_pop img {*/
+/*    !*top: 43px !important;*!*/
+/*    !*left: 260px !important;*!*/
+/*    display: none;*/
+/*}*/
+
+/*.BMap_top {*/
+/*    display: none;*/
+/*}*/
+
+/*.BMap_bottom {*/
+/*    display: none;*/
+/*}*/
+
+/*.BMap_center {*/
+/*    display: none;*/
+/*}*/
+
+/* 隐藏边角 */
+/*.BMap_pop div:nth-child(1) div {*/
+/*    display: none;*/
+/*}*/
+
+/* 隐藏边角 */
+/*.BMap_pop div:nth-child(3) {*/
+/*    display: none;*/
+/*}*/
+
+/*!* 隐藏边角 *!*/
+/*.BMap_pop div:nth-child(5) {*/
+/*    display: none;*/
+/*}*/
+
+/*!* 隐藏边角 *!*/
+/*.BMap_pop div:nth-child(7) {*/
+/*    display: none;*/
+/*}*/
+
+/*1、去掉地图logo*/
+/*.BMap_cpyCtrl {*/
+/*    display: none;*/
+/*}*/
+
+
+
+/*2、去掉地图logo的文字介绍*/
+.anchorBL {
+    display: none;
+}
+
+/*坐标点动画*/
+.css_animation {
+    height: 50px;
+    width: 50px;
+    border-radius: 25px;
+    background: rgb(3, 227, 14);
+    /*background: rgba(250, 0, 0, 0.9);*/
+    transform: scale(0);
+    animation: myfirst 2s;
+    animation-iteration-count: infinite;
+}
+/*坐标点动画*/
+.css_animation_stop {
+    height: 50px;
+    width: 50px;
+    border-radius: 25px;
+    background: rgb(10, 10, 10);
+    /*background: rgba(250, 0, 0, 0.9);*/
+    transform: scale(0);
+    animation: myfirst 2s;
+    animation-iteration-count: infinite;
+}
+/*微震坐标点动画*/
+.css_animation_micro_shock {
+    height: 50px;
+    width: 50px;
+    border-radius: 25px;
+    background: rgb(251, 213, 0);
+    /*background: rgba(250, 0, 0, 0.9);*/
+    transform: scale(0);
+    animation: myfirst 2s;
+    animation-iteration-count: infinite;
+}
+/*.css_animation1 {*/
+/*    height: 50px;*/
+/*    width: 50px;*/
+/*    border-radius: 25px;*/
+/*    background: #F814F3;*/
+/*    transform: scale(0);*/
+/*    animation: myfirst 2s;*/
+/*    animation-iteration-count: infinite;*/
+/*}*/
+
+/*坐标点动画*/
+@keyframes myfirst {
+    to {
+        /*圈扩散的大小*/
+        transform: scale(0.5);
+        background: rgba(0, 0, 0, 0);
+    }
+}
+
+.opts_style {
+    font-weight: bolder;
+}
+
+/* .check_refresh_btn */
+.check_refresh_btn {
+    width: 28px;
+    height: 28px;
+    position: relative;
+    margin: 20px auto;
+    background: #fcfff4;
+    background: -moz-linear-gradient(top, #fcfff4 0%, #dfe5d7 40%, #b3bead 100%);
+    background: -webkit-linear-gradient(top, #fcfff4 0%, #dfe5d7 40%, #b3bead 100%);
+    background: linear-gradient(to bottom, #fcfff4 0%, #dfe5d7 40%, #b3bead 100%);
+    -moz-box-shadow: inset 0px 1px 1px white, 0px 1px 3px rgba(0, 0, 0, 0.5);
+    -webkit-box-shadow: inset 0px 1px 1px white, 0px 1px 3px rgba(0, 0, 0, 0.5);
+    box-shadow: inset 0px 1px 1px white, 0px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.check_refresh_btn label {
+    width: 20px;
+    height: 20px;
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    cursor: pointer;
+    background: -moz-linear-gradient(top, #222222 0%, #45484d 100%);
+    background: -webkit-linear-gradient(top, #222222 0%, #45484d 100%);
+    background: linear-gradient(to bottom, #222222 0%, #45484d 100%);
+    -moz-box-shadow: inset 0px 1px 1px rgba(0, 0, 0, 0.5), 0px 1px 0px white;
+    -webkit-box-shadow: inset 0px 1px 1px rgba(0, 0, 0, 0.5), 0px 1px 0px white;
+    box-shadow: inset 0px 1px 1px rgba(0, 0, 0, 0.5), 0px 1px 0px white;
+}
+
+.check_refresh_btn label:after {
+    content: '';
+    width: 16px;
+    height: 16px;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    background: #00bf00;
+    background: -moz-linear-gradient(top, #00bf00 0%, #009400 100%);
+    background: -webkit-linear-gradient(top, #00bf00 0%, #009400 100%);
+    background: linear-gradient(to bottom, #00bf00 0%, #009400 100%);
+    -moz-box-shadow: inset 0px 1px 1px white, 0px 1px 3px rgba(0, 0, 0, 0.5);
+    -webkit-box-shadow: inset 0px 1px 1px white, 0px 1px 3px rgba(0, 0, 0, 0.5);
+    box-shadow: inset 0px 1px 1px white, 0px 1px 3px rgba(0, 0, 0, 0.5);
+    filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=0);
+    opacity: 0;
+}
+
+.check_refresh_btn label:hover::after {
+    filter: progid:DXImageTransform.Microsoft.Alpha(Opacity=30);
+    opacity: 0.3;
+}
+
+.check_refresh_btn input[type=checkbox] {
+    visibility: hidden;
+}
+
+.check_refresh_btn input[type=checkbox]:checked + label:after {
+    filter: progid:DXImageTransform.Microsoft.Alpha(enabled=false);
+    opacity: 1;
+}
+
+/* end .check_refresh_btn */

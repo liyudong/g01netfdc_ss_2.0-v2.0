@@ -1,0 +1,11 @@
+.container {width: 600px; margin: 20px auto;}
+button { padding: 0 10px; }
+.text-info { color: #ff7300;}
+
+.mt20{
+    margin-top: 20px;
+}
+
+.hide {
+    display: none;
+}

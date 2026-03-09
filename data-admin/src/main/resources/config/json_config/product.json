@@ -1,0 +1,68 @@
+{
+
+  "direct_sleep": 300,
+
+  "fn_code": [
+    "03"
+  ],
+
+  "1001": {
+
+    "description": "螺栓松动监测设备",
+
+    "codeRead": "03 00 19 00 01",
+
+    "resCodeTotalLen": 14,
+
+    "resEffectiveLen": "02",
+
+    "unit_all": "度",
+
+    "expression": "res=new(decimal,{}).divide(new(decimal,100),6,7)"
+  },
+
+  "1002": {
+
+    "description": "VTN208-432采集仪-应变",
+
+    "codeRead": "03 00 64 00 10",
+
+    "resCodeTotalLen": 74,
+
+    "resEffectiveLen": "20",
+
+    "unit_all": "Hz",
+
+    "expression": "res=new(decimal,{}).divide(new(decimal,10),1,1).pow(2).subtract(new(decimal,{}).pow(2)).divide(new(decimal,1000),6,1).multiply(new(decimal,0.5))"
+  },
+
+  "1003": {
+
+    "description": "VTN208-432采集仪-温度",
+
+    "codeRead": "03 00 74 00 14",
+
+    "resCodeTotalLen": 90,
+
+    "resEffectiveLen": "28",
+
+    "unit_all": "℃",
+
+    "expression": "res=new(decimal,{}).divide(new(decimal,10),1,1).subtract(new(decimal,{})).multiply(new(decimal,13)).setScale(6,1)"
+  },
+
+  "1004": {
+
+    "description": "RS-WS-N01-BYH-百叶盒温湿度-温湿度",
+
+    "codeRead": "03 00 00 00 02",
+
+    "resCodeTotalLen": 18,
+
+    "resEffectiveLen": "04",
+
+    "unit_all": "℃,%RH",
+
+    "expression": "res=new(decimal,{}).divide(new(decimal,10),2,7)"
+  }
+}

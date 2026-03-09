@@ -1,0 +1,27 @@
+{
+	"deviceList":[
+		{
+			"channel_name":"3层法兰盘",
+			"chl_address_list":[1,2,3,4,5,6,7,8],
+			"chl_data_in":[4,4,4,4,4,4,4,4],
+			"chl_data_to":[5,5,5,5,5,5,5,5],
+			"chl_initial_val":[0,0,0,0,0,0,0,0],
+			"chl_name_list":[1,2,3,4,5,6,7,8],
+			"chl_short_value":[0,0,0,0,0,0,0,0],
+			"chl_type":[1001,1001,1001,1001,1001,1001,1001,1001],
+			"chl_unit":["°","°","°","°","°","°","°","°"],
+			"device_code":"1001",
+			"fan_id":1,
+			"fan_name":"22号风机",
+			"handle_class":"BOLT_HANDLE",
+			"id":-1645049399,
+			"interval":20,
+			"ip":"192.168.131.222",
+			"mode":"CLIENT",
+			"port":2022,
+			"project_code":"1001",
+			"project_name":"泰富斯日古楞风电场螺栓监测",
+			"tcp_type":0
+		}
+	]
+}

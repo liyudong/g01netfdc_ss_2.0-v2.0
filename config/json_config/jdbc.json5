@@ -1,0 +1,6 @@
+{
+  "project": "国华东台风电场",
+  "db_url": "jdbc:sqlserver://127.0.0.1:1433;SelectMethod=cursor;DatabaseName=国华东台风电场;",
+  "db_user": "sa",
+  "db_pass": "123456"
+}

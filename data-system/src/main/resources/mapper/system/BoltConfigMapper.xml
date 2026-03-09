@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.data.system.mapper.BoltConfigMapper">
+
+	<!--查询-->
+	<select id="queryOneByWindName" parameterType="String" resultType="java.util.LinkedHashMap">
+		select
+			top 1
+			wind_name,
+			create_time,
+			chl_data
+		from dbo.bolt_config
+		where wind_name = #{windName}
+	</select>
+
+	<!--新增-->
+	<insert id="save" parameterType="map">
+		insert into dbo.bolt_config(
+			wind_name,
+			create_time,
+			chl_data
+		)
+		values(
+			#{boltConfig.wind_name},
+			#{boltConfig.create_time},
+			#{boltConfig.chl_data}
+		)
+	</insert>
+
+	<update id="update" parameterType="map">
+		update dbo.bolt_config
+		set
+			create_time = #{boltConfig.create_time},
+			chl_data = #{boltConfig.chl_data}
+		where wind_name = #{boltConfig.wind_name}
+	</update>
+
+</mapper>

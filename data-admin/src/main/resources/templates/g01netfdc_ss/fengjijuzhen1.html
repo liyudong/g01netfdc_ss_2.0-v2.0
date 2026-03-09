@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org"
+      xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <script src="/js/jquery.min.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/moment.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/bootstrap.min.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/bootstrap-paginator.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/jquery.liMarquee.js" type="text/javascript"
+            charset="utf-8"></script>
+    <th:block th:include="include :: header('风机列表页')"/>
+    <!--    <th:block th:include="include :: header('百度ECharts')"/>-->
+    <script src="/js/echarts.min.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script th:src="@{/ajax/libs/layer/layer.min.js}"></script>
+    <script th:src="@{/ajax/libs/layui/layui.js}"></script>
+    <script src="/js/toastr.min.js" type="text/javascript"></script>
+    <title>风电评估结论</title>
+    <!--suppress CssUnknownTarget -->
+    <link rel="stylesheet" href="/css/liMarquee.css">
+    <!--suppress CssUnknownTarget -->
+    <style type="text/css">
+        /*边框动画*/
+        @keyframes animated-border {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+            }
+            100% {
+                box-shadow: 0 0 0 5px rgb(215, 245, 217);
+            }
+        }
+
+        .col-md-5ths {
+            /*background-image: url('/img/grey-bg.jpg');*/
+            padding: 1px;
+            width: 16.6%;
+            float: none; /*摆脱块级元素和行内元素的限制*/
+            /*display: inline;*/
+            /*padding-bottom:36% !important;*/
+        }
+
+        .row {
+            padding: 5px;
+            /*设置里面的div等高 个浏览器兼容性*/
+            display: -webkit-box; /* Chrome 4+, Safari 3.1, iOS Safari 3.2+ */
+            display: -moz-box; /* Firefox 17- */
+            display: -webkit-flex; /* Chrome 21+, Safari 6.1+, iOS Safari 7+, Opera 15/16 */
+            display: -moz-flex; /* Firefox 18+ */
+            display: -ms-flexbox; /* IE 10 */
+            display: flex; /* Chrome 29+, Firefox 22+, IE 11+, Opera 12.1/17/18, Android 4.4+ */
+        }
+
+        .matrix {
+            padding: 5px 5px 5px 5px;
+            /*max-height: 100%; !*设置等高值*!*/
+            /*background-image: url('/img/fan.gif');*/
+            float: left;
+        }
+
+        #div1 {
+            margin: 1 1 1 1;
+            /*display: inline-block;*/
+            /*vertical-align: bottom;*/
+
+
+        }
+
+        .ibox {
+            animation: animated-border 1.5s infinite;
+            margin: 0 0 1px;
+            /*border-radius: 2px;*/
+            /*display: inline-block;*/
+            /*vertical-align: bottom;*/
+        }
+
+        .fname {
+            /*border-radius: 10px;*/
+            font-size: 14px;
+        }
+
+        .fname:hover {
+            cursor: pointer;
+        }
+
+        .fvalue {
+            font-size: 12px;
+            font-family: Consolas;
+            border-bottom: 1px solid;
+            border-color: #faebe1;
+            padding-left: 2em;
+            /*color: #de7804;*/
+        }
+
+        /*鼠标移动变色*/
+        .fvaluetr :hover {
+            border-radius: 10px; /*圆角*/
+            cursor: pointer;
+            background-color: wheat !important;
+        }
+
+
+        .hh {
+            display: inline;
+        }
+
+        body {
+            width: 100%;
+            height: 100%;
+            background-image: url('/img/grey-bg.jpg');
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            background-repeat: repeat;
+        }
+
+        div {
+            /*设置所有div为圆角*/
+            border-radius: 10px;
+            padding: 0px 0px 0px 0px;
+        }
+
+        table {
+            /*设置所有table为圆角*/
+            border-collapse: separate;
+            table-layout: fixed;
+            word-break: break-all;
+            width: 100%;
+        }
+
+        .dowebok {
+            background-image: url('/img/grey-bg.jpg');
+            min-height: 92vmin;
+        }
+
+        .img-gif {
+            position: relative;
+            height: 80px;
+            width: 80px;
+            bottom: 2px;
+            /*float: left;*/
+        }
+
+        .fantext {
+            /*background-image: url('/img/grey-bg.jpg');*/
+            float: bottom;
+            color: rgba(84, 81, 81, 0.87);
+            font-weight: bold;
+            /*padding: 5px 5px 5px 5px;*/
+            /*display: block;*/
+            /*white-space: nowrap; !*强制span不换行*!*/
+            /*display: inline-block; !*将span当做块级元素对待*!*/
+            /*width:150px;*/
+            /*position: relative;*/
+            /*top: 30px;*/
+        }
+
+        .ibox-title {
+            -moz-border-bottom-colors: none;
+            -moz-border-left-colors: none;
+            -moz-border-right-colors: none;
+            -moz-border-top-colors: none;
+            background-color: #ffffff;
+            border-color: #e7eaec;
+            -webkit-border-image: none;
+            -o-border-image: none;
+            border-image: none;
+            border-style: solid solid none;
+            border-width: 0px 0px 0;
+            color: inherit;
+            margin-bottom: 0;
+            padding: 0px 1px 0px 0px;
+            min-height: 80px;
+        }
+
+        .ibox-content {
+            background-color: #fff;
+            color: inherit;
+            padding: 15px 0px 15px 0px;
+            border-color: #e7eaec;
+            -webkit-border-image: none;
+            -o-border-image: none;
+            border-image: none;
+            border-style: solid solid none;
+            border-width: 1px 0
+        }
+    </style>
+    <link rel="stylesheet" type="text/css" href="/css/toastr.css"/>
+</head>
+<body class="gray-bg">
+<!--<th:block th:include="include :: datatotal"/>-->
+
+<div class="row">
+    <div class="col-sm-2">
+        <div class="ibox">
+            <div class="ibox-content"><h4 id="yTotal" class="hh">叶片共:</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="yWarn" class="hh" style="color:#fa6304;">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-object-group"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="ibox">
+            <div class="ibox-content">
+                <h4 id="jTotal" class="hh">机组共:</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="jWarn" class="hh" style="color:#fa6304;">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="ibox">
+            <div class="ibox-content" style="border-radius:15px;">
+                <h4 id="fTotal" class="hh">法兰盘共:</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="fWarn" class="hh" style="color:#fa6304;">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="ibox">
+            <div class="ibox-content">
+                <h4 id="jtTotal" class="hh">基础和塔筒共:</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="jtWarn" class="hh" style="color:#fa6304;">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="ibox">
+            <div class="ibox-content">
+                <h4 id="jtTotal" class="hh">采集仪运行状态:</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="jtWarn" class="hh" style="color:#fa6304;">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="ibox">
+            <div class="ibox-content">
+                <h4 id="jtTotal" class="hh">螺栓监测状态:</h4><br>
+                <h4 class="hh"> 超限和预警:</h4>
+                <h2 class="no-margins hh">
+                    <div id="jtWarn" class="hh" style="color:#fa6304;">0</div>
+                </h2>
+                <div class="stat-percent font-bold text-navy">
+                    <div class="stat-percent text-navy"><i class="fa fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--<marquee onmouseover=this.stop() onmouseout=this.start() direction="up" scrollamount="10">-->
+<div class="dowebok">
+    <div id="div1">数据加载中</div>
+</div>
+<!--模态窗口-->
+<!--用 display: inline-block；-->
+<!--父节点用 text-center 样式居中；-->
+<!--重置宽度 width: auto-->
+<div class="modal inmodal fade text-center" id="fanChartModal" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="display: inline-block; width: auto;">
+        <div class="modal-content">
+            <div class="modal-header" style="height: 130px;">
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span
+                        class="sr-only">Close</span>
+                </button>
+                <!-- 窗口标题-->
+                <h5 class="modal-title" id="completetitle"></h5>
+                <!-- 副标题-->
+                <!--  <small class="font-bold" id="completetitle"></small>-->
+                <div class="form-group" style="width:220px;">
+                    <label class="font-bold">日期范围选择</label>
+                    <div class="input-group date">
+                        <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                        <input type="text" class="form-control" id="laydatetime" placeholder="yyyy-MM-dd ~ yyyy-MM-dd"
+                               autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <!-- 波线图 开始-->
+                <div id="passageway" style="width:1106px;height:100px;"></div>
+                <!-- 波线图 结束-->
+            </div>
+
+            <!--            <div class="modal-footer">-->
+            <!--                <button type="button" class="btn btn-warning" data-dismiss="modal">关闭</button>-->
+            <!--                &lt;!&ndash; <button type="button" class="btn btn-primary">保存</button>&ndash;&gt;-->
+            <!--            </div>-->
+        </div>
+    </div>
+</div>
+<!--</marquee>-->
+<!--
+    <div class="pull-right pagination"><ul id="page"></ul></div>
+    -->
+
+<script th:inline="javascript">
+
+    function pagehtml(pageNum) {
+        if (pageNum == 0) {
+            pageNum = 1;
+        } else {
+            pageNum = pageNum;
+        }
+        $.ajax({
+            url: "/fan/warning/listall",
+            type: "POST",
+            data: {
+                pageSize: 9999,
+                pageNum: pageNum
+            },
+            async: false,
+            success: function (typeDataMap) {
+                // console.log(mapdata);
+                // data = jQuery.parseJSON(data);  //dataType指明了返回数据为json类型，故不需要再反序列化
+                $("#div1").empty();
+                // $("#fanTotal").text(data.rows.length + "#");
+                // 叶片处于警告和超限的计数
+                var yWarn = 0, yTotal = 0;
+                // 机组处于警告和超限的计数
+                var jWarn = 0, jTotal = 0;
+                // 法兰盘处于警告和超限的计数
+                var fWarn = 0, fTotal = 0;
+                // 基础和塔筒处于警告和超限的计数
+                var jtWarn = 0, jtTotal = 0;
+                var idANDstate;
+                //结果集处理排序后的table
+                for (var type in typeDataMap) {
+                    // console.log(type);
+                    var titleName = "风机组件名称";
+                    switch (type) {
+                        case "y":
+                            titleName = "叶片";
+                            yTotal = typeDataMap[type].length;
+                            break;
+                        case "j":
+                            titleName = "机组";
+                            jTotal = typeDataMap[type].length;
+                            break;
+                        case "f":
+                            titleName = "法兰盘";
+                            fTotal = typeDataMap[type].length;
+                            break;
+                        case "jt":
+                            titleName = "基础和塔筒";
+                            jtTotal = typeDataMap[type].length;
+                            break;
+                        case "project_name":
+                            // console.log(type);
+                            //给父元素的index页面上添加项目名称
+                            sessionStorage.setItem("fengdian_project_name", typeDataMap[type]);
+                            $("#project_name", parent.document).text(typeDataMap[type]);
+                            continue;
+                        case "fanidlist":
+                            // console.log(type);
+                            idANDstate = typeDataMap[type];
+                            if (idANDstate.length > 0 && $("#autoScroll", parent.document).length < 1) {
+                                //给父元素的index页面上添加项目名称
+                                $("#left_navbar_header", parent.document).prepend(
+                                    "<li><a title='自动滚动' href='javascript:void(0)' id='autoScroll' > " +
+                                    "<i class='fa fa-square-o' aria-hidden='true'></i> 自动滚动</a></li>"
+                                );
+                            }
+                            var rowid = 1;
+                            for (var i in idANDstate) {
+                                var num = Object.keys(idANDstate[i])[0];
+                                var fanparam = idANDstate[i][num];
+                                var state = fanparam[0];
+                                // var complete = fanparam[1];
+                                // console.log(fanparam+state);
+
+
+                                // 控制每行显示个数
+                                if (i < 1) {
+                                    rowid++;
+                                    $("#div1").append("<div class='row' id='row" + rowid + "'></div>");
+                                } else if (i % 6 === 0 && i > 5) {
+                                    rowid++;
+                                    $("#div1").append("<div class='row' id='row" + rowid + "'></div>");
+                                }
+
+                                // var img = '/img/fan_fail.png';
+                                // var status = state;
+                                var color = "#fa6304";
+                                if (state !== '警告') {
+                                    color = "#1b7e01";
+                                    // status = '安全';
+                                }
+                                // console.log($("#row" + rowid)+":"+i);
+                                $("#row" + rowid).append("\n" +
+                                    "<div class='col-md-5ths'>\n" +
+                                    " <div class='ibox'>\n" +
+                                    "  <div class='ibox-title'>\n" +
+                                    "   <table style='table-layout:inherit;width: 100%;'>" +
+
+                                    "    <tr>" +
+                                    "     <td rowspan='2' style='width: 80px;'>" +//第一
+                                    "      <img class ='img-gif img-circle' src='/img/fan.gif' alt=''>" +
+                                    "     </td>" +
+                                    "     <td style='vertical-align: top;padding: 5px 0px 0px 0px;'>" +//第二
+                                    "      <h5 style='color:#1b7e01;white-space: nowrap'>" + num + "</h5>\n" +
+                                    "     </td>" +
+                                    "     <td>" +//第三
+                                    "      <i class='fa fa-cog fa-spin fa-3x fa-fw' style='float: right;color:" + color + "'></i>\n" +
+                                    "      <em  style='color:" + color + ";float: right;'>" + state + "</em> " +
+                                    "     </td>" +
+                                    "    </tr>" +
+
+                                    "    <tr>" +
+                                    "     <td colspan='2' style='height: 40px;'>" +//第一
+                                    "      <span class='fantext' id ='" + num + "alt'></span>\n" +
+                                    "     </td>" +
+                                    "    </tr>" +
+
+                                    "  </table>" +
+                                    " </div>\n" +
+                                    "  <div class='ibox-content matrix'>\n" +
+                                    "   <div class='media'>\n" +
+                                    "    <div class='media-right'>\n" +
+                                    "     <table id='" + num + "'>" +
+                                    "      <tbody>\n" +
+
+
+                                    "      </tbody>\n" +
+                                    "     </table>\n" +
+                                    "    </div>\n" +
+                                    "   </div>\n" +
+                                    "  </div>\n" +
+                                    " </div>" +
+                                    "</div>"
+                                )
+                                // if (i === typeDataMap.length - 1) {
+                                //     $("#div1").append("</div>");
+                                // }
+                            }
+                            continue;
+                        default:
+                            break;
+                    }
+
+
+                    /**=======填充数据内容*/
+                    var data = typeDataMap[type];
+                    for (var j = 0; j < data.length; j++) {
+                        var row = data[j];
+                        // 区分警告颜色#de7804
+                        var row_color = row.state === '警告' ? '#f00' : '#1b7e01';
+                        // 区分警告颜色
+                        yWarn = (row.state === '警告' && type === 'y') ? yWarn += 1 : yWarn += 0;
+                        jWarn = (row.state === '警告' && type === 'j') ? jWarn += 1 : jWarn += 0;
+                        fWarn = (row.state === '警告' && type === 'f') ? fWarn += 1 : fWarn += 0;
+                        jtWarn = (row.state === '警告' && type === 'jt') ? jtWarn += 1 : jtWarn += 0;
+
+                        // table表格增加数据
+                        // //匹配换行符与回车符
+                        // $('p').html(oTxt.replace(/[\r\n]/g,'<br>'));
+                        // //匹配空格
+                        // $('p').html(oTxt.replace(/\s/g,'&nbsp;'));
+                        var newresult = row.result.replace(/；/g, ';<br>');
+                        $("#" + row.num).append(
+                            // "       <tr data-toggle='modal' data-target='#fanChartModal' data-completenum='" + row.complete + "'>\n" +
+                            "       <tr>\n" +
+                            "        <td class='fname'>\n" +
+                            titleName +
+                            "        </td>\n" +
+                            "       </tr>\n" +
+                            "       <tr class='fvaluetr' data-toggle='modal' data-target='#fanChartModal' data-completenum='" + row.complete + "'>\n" +
+                            // "       <tr class='fvaluetr'>\n" +
+                            "        <td  class='fvalue' style='color: " + row_color + "'>\n" +
+                            "         <p>" + newresult + "</p>\n" +
+                            "        </td>\n" +
+                            "        </tr>\n");
+
+                        //给风机介绍赋值
+                        // console.log("#" + row.num+"alt"+row.fan_text);
+                        $("#" + row.num + "alt").html(row.fan_text);
+                    }
+
+                }
+
+
+                // options1 = {
+                //     currentPage: 1,
+                //     numberOfPages: 5,
+                //     totalPages: 11,
+                //     bootstrapMajorVersion: 3
+                // }
+                // $("#yTotal").prepend("共"+yTotal+"台");
+                $("#yTotal").append("<span style=color:#1b7e01;font-size:18px>" + yTotal + "台</span>");
+                $("#yWarn").text(yWarn + "台");
+                $("#jTotal").append("<span style=color:#1b7e01;font-size:18px>" + jTotal + "台</span>");
+                $("#jWarn").text(jWarn + "台");
+                $("#fTotal").append("<span style=color:#1b7e01;font-size:18px>" + fTotal + "台</span>");
+                $("#fWarn").text(fWarn + "台");
+                $("#jtTotal").append("<span style=color:#1b7e01;font-size:18px>" + jtTotal + "台</span>");
+                $("#jtWarn").text(jtWarn + "台");
+                // $("#page").bootstrapPaginator(options);
+
+            }
+        });
+    }
+
+    // 页面离开事件
+    window.onbeforeunload = function () {
+        //存储滚动条位置到cookies中
+        var scrollPos;
+        if (typeof window.pageYOffset != 'undefined') {
+            scrollPos = window.pageYOffset;
+        } else if (typeof document.compatMode != 'undefined' &&
+            document.compatMode != 'BackCompat') {
+            scrollPos = document.documentElement.scrollTop;
+        } else if (typeof document.body != 'undefined') {
+            scrollPos = document.body.scrollTop;
+        }
+        document.cookie = "fanscrollTop=" + scrollPos;
+    }
+
+    // 加载事件
+    window.onload = function () {
+        // 设定自动滚动不被选中
+        $('#autoScroll', parent.document).find("i").removeClass("fa-check-square").addClass('fa fa-square-o');
+        //cookies中不为空，则读取滚动条位置
+        if (document.cookie.match(/fanscrollTop=([^;]+)(;|$)/) != null) {
+            var arr = document.cookie.match(/fanscrollTop=([^;]+)(;|$)/);
+            document.documentElement.scrollTop = parseInt(arr[1]);
+            document.body.scrollTop = parseInt(arr[1]);
+        }
+    }
+
+    // 是否滚动屏幕
+    function autoScroll() {
+        $('#autoScroll', parent.document).on('click', function () {
+            // console.log($(this).find("i").is(".fa-square-o"));
+            if ($(this).find("i").is(".fa-square-o")) {
+                // 执行滚动
+                $('.dowebok').liMarquee({
+                    scrollamount: 30,//默认50，越大越快
+                    direction: 'up',
+                    runshort: false,//内容不足时不滚动。
+                    hoverstop: false//鼠标悬停时不暂停
+                });
+                // 更换样式
+                $(this).find("i").removeClass("fa-square-o").addClass('fa fa-check-square');
+                // $(this).find("i").addClass('fa fa-square-o');
+            } else {
+                $(this).find("i").removeClass("fa-check-square").addClass('fa fa-square-o');
+                // $('.dowebok').liMarquee("destroy");
+                window.location.reload();
+            }
+        });
+    }
+
+    var myChart1;
+    var option1;
+    var series1;
+
+    //指定图表的配置项和数据
+    function getECchartoptions() {
+        // console.log(myChart1);
+        $('#passageway').css('height', '500px');
+        if (myChart1) {
+            myChart1.clear();
+        }
+        option1 = [];
+        series1 = [];
+        // console.log(option1);
+        myChart1 = echarts.init(document.getElementById('passageway'));
+
+        option1 = {
+            //borderColor: '#181432',
+            backgroundColor: '#181432',
+
+            tooltip: {
+                trigger: 'axis'
+            },
+            grid: {
+                left: '7%',
+                right: '2%',
+                bottom: '22%'
+            },
+            xAxis: {
+                data: [],
+                axisLabel: {
+                    show: true,
+                    rotate: 50,//展示斜角度
+                    textStyle: {
+                        color: "#82ffe6" //X轴文字颜色
+                    }
+                },
+            },
+            yAxis: {
+                axisLabel: {
+                    show: true,
+                    textStyle: {
+                        color: "#ebf8ac" //y轴文字颜色
+                    }
+                },
+            },
+            toolbox: {
+                right: 10,
+                feature: {
+                    dataZoom: {
+                        yAxisIndex: 'none'
+                    },
+                    restore: {},
+                    saveAsImage: {}
+                }
+            },
+            dataZoom: [
+                {
+                    startValue: 0
+                },
+                {
+                    type: 'inside'
+                }
+            ],
+            // visualMap: {//右侧色条
+            //     right: 5,
+            //     show: true
+            // },
+            series: series1
+        }
+    }
+
+    // "show.bs.modal"当模态框 show 实例方法被调用之后，此事件被立即触发。
+    $('#fanChartModal').on("show.bs.modal", function (e) {
+        // $('#fanChartModal').after(clone_modal);
+        onDatetimelayui();
+        // console.log(layer);
+        $('#completetitle').text($(e.relatedTarget).data("completenum"));
+        // 模态框加载初始化定义中部图表和参数
+        // if (dateArr) {
+        getFanmonitorData_ajax(dateArr);
+        // }
+        // $('#passageway').children().show();
+    })
+    // 监听modal的hidden，当modal关闭时，即把数据清除
+    // const clone_modal = $('#fanChartModal').clone();
+    $('#fanChartModal').on('hidden.bs.modal', function (e) {
+        // $('#passageway').children().remove();
+        // $('#passageway').clear();
+        $('#passageway').css('height', '100px')
+        if (myChart1) {
+            myChart1.clear();
+        }
+        // 并同步关闭提示框
+        toastr.clear();
+        // $('#passageway').children().hide();
+
+    });
+
+    // 时间选择器有变化时触发
+    var dateArr;
+    var laydate;
+
+    function onDatetimelayui() {
+        // <!-- laydate示例 -->
+        layui.use('laydate', function () {
+            laydate = layui.laydate;
+            // 渲染时间选择器控件
+            laydate.render({
+                elem: '#laydatetime',
+                type: 'date',
+                format: 'yyyy-MM-dd',// yyyy-MM-dd HH:mm:ss
+                range: '~',
+                trigger: 'click',//防止一闪而过
+                theme: 'molv',// 主题
+                calendar: true,
+                done: function (value, start, end) {
+
+                    // console.log(value.split("~"));
+                    dateArr = value.split("~");
+                    // console.log(dateArr);
+                    getFanmonitorData_ajax(dateArr);
+                }
+            });
+        });
+
+    }
+
+    // 后台请求数据
+    function getFanmonitorData_ajax(dateArr) {
+        // 加载遮罩提示框
+        let loading = layer.load(0, {
+            shade: false
+        });
+        var monitorParam;
+        var tableName = $('#completetitle').text();
+        if (dateArr) {
+            monitorParam = {
+                "flag": 1,//有时间参数
+                "tableName": tableName,//查询子表的表名
+                "startDate": dateArr[0],
+                "endDate": dateArr[1]
+            };
+        } else {
+            monitorParam = {
+                "tableName": tableName,//查询子表的表名
+                "flag": 0 //无时间参数
+            };
+        }
+        // console.log(monitorParam);
+        $.ajax({
+            url: "/fan/warning/getFanMonitorData",
+            type: "POST",
+            data: monitorParam,
+            async: false,
+            success: function (listData) {
+                // console.log(data);
+                if (listData.length < 1) {
+                    // $('#passageway').text("历史数据不存在！！，请重新选择。");
+                    var msg = '请注意【' + tableName + '】 的历史数据不存在！！！';
+                    // 警告
+                    // 需要引入css和js及jquery，
+                    toastr.options.closeButton = false;
+                    toastr.options.tapToDismiss = false;
+                    toastr.options.newestOnTop = true;
+                    toastr.options.timeOut = 0;
+                    toastr.options.extendedTimeOut = 0;
+                    toastr.options.hideDuration = 0;
+                    toastr.options.positionClass = 'toast-center-center';
+                    toastr.warning(msg, '警告信息')
+                    return;
+                }
+                // console.log("x轴总数" + listData[1].length);
+                var initDate = moment(listData[1][listData[1].length - 1]).format('YYYY-MM-DD') + ' ~ ' + moment(listData[1][0]).format('YYYY-MM-DD');
+                // 给时间插件赋值
+                $('#laydatetime').val(initDate);
+                // console.log(listData);
+                // 准备绘图；
+                getECchartoptions();
+                // 1、第一组存放名称数据
+                var columnNameList = listData[0]
+                for (var n = 1; n < columnNameList.length; n++) {
+                    series1.push({
+                        name: columnNameList[n],
+                        type: 'line',
+                        symbol: "none",// 去掉小圆点
+                        itemStyle: {
+                            normal: {
+                                lineStyle: {
+                                    width: 0.5// 0.1的线条是非常细的了
+                                }
+                            }
+                        },
+                        data: listData[n + 1]
+                    })
+
+                    // series[n].lineStyle.color = '#027a7f';
+                }
+                // console.log(series1);
+                // 第二组组存放X轴标记数组
+                option1.xAxis.data = listData[1];
+
+                // for (var i = 2; i < listData.length; i++) {
+                //     // 装载每条线
+                //     series1[i - 2].data = listData[i];
+                //
+                // }
+                // option1.series.push(series1);
+                // 实例化波形图表
+                myChart1.setOption(option1);
+            }
+        });
+        layer.close(loading);
+    }
+
+    //判断数据是否为Null或者undefined或者为空字符串
+    function CheckIsNullOrEmpty(value) {
+        //正则表达式用于判斷字符串是否全部由空格或换行符组成
+        var reg = /^\s*$/
+        //返回值为true表示不是空字符串
+        return (value != null && value != undefined && !reg.test(value))
+    }
+
+    // 启动函数
+    $(function () {
+        // 1、配置页面
+        pagehtml(1);
+        // 2、自动滚动
+        autoScroll();
+        //3、使用setInterval（）方法设定定时2000毫秒页面刷新
+        setInterval(function () {
+            window.location.reload();
+        }, 10 * 60000);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,1103 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
+    <title>螺栓松动监测</title>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/reset.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/scanboard.css}"/>
+    <!-- <link rel="stylesheet" type="text/css" href="css/animsition.css" /> -->
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/jquery.shCircleLoader.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/bolt/bootstrap-grid.min.css}"/>
+    <!--  新增样式  -->
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <script src="/js/jquery.min.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/moment.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script src="/js/bootstrap.min.js" type="text/javascript"
+            charset="utf-8"></script>
+    <script th:src="@{/ajax/libs/layer/layer.min.js}"></script>
+    <script th:src="@{/ajax/libs/layui/layui.js}"></script>
+    <!--必要样式-->
+    <!--<link rel="stylesheet" th:href="@{/css/bolt/naranja.min.css}">-->
+    <link rel="stylesheet" th:href="@{/css/bolt/demo.css}">
+    <link rel="stylesheet" th:href="@{/css/bolt/dialog.css}">
+    <script type="text/javascript" th:src="@{/js/jquery.min.js}"></script>
+    <script th:src="@{/js/bolt/FileSaver.js}"></script>
+    <script th:src="@{/js/bolt/jquery.wordexport.js}"></script>
+    <script type="text/javascript" src="http://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script type="text/javascript" th:src="@{/js/bolt/jquery.shCircleLoader-min.js}"></script>
+</head>
+<body>
+<div id="loader"></div>
+<script type="text/javascript">
+    $('#loader').shCircleLoader({
+        color: "#00deff"
+    });
+
+</script>
+<div class="scanboardWp animsition">
+    <div id="dd" style="display:none;">
+        <!-- word模板 -->
+        <h1>螺栓安全检测报告</h1>
+        <!--            国华风电场-->
+        <h3>
+            <div class="wordbg" style="font-weight: 600">(三期T11号)</div>
+            <div class="topTime">时间加载中...</div>
+        </h3>
+        <ul style="font-size: 20px;">
+            <h4>中部法兰盘:</h4>
+            <li>测点1号:<span class="wordbg">空</span></li>
+            <li>测点2号:<span class="wordbg">空</span></li>
+            <li>测点3号:<span class="wordbg">空</span></li>
+            <li>测点4号:<span class="wordbg">空</span></li>
+            <li>测点5号:<span class="wordbg">空</span></li>
+            <li>测点6号:<span class="wordbg">空</span></li>
+            <li>测点7号:<span class="wordbg">空</span></li>
+            <li>测点8号:<span class="wordbg">空</span></li>
+            <h4>地基法兰盘:</h4>
+            <li>测点9号:<span class="wordbg">空</span></li>
+            <li>测点10号:<span class="wordbg">空</span></li>
+            <li>测点11号:<span class="wordbg">空</span></li>
+            <li>测点12号:<span class="wordbg">空</span></li>
+            <li>测点13号:<span class="wordbg">空</span></li>
+            <li>测点14号:<span class="wordbg">空</span></li>
+            <li>测点15号:<span class="wordbg">空</span></li>
+            <li>测点16号:<span class="wordbg">空</span></li>
+        </ul>
+    </div>
+    <!--Top Start!-->
+    <div id="top">
+        <div class="wp clearfix">
+            <div class="left pageTit">
+                <a class="summaryBtn" href="javascript:;" style="text-decoration: none;white-space:nowrap">风机列表</a>
+                <button onclick="" style="white-space:nowrap" id="confirm">初始化</button>
+                <button id="exported" style="white-space:nowrap">下载源表</button>
+                <button id="waveform" style="white-space:nowrap" data-toggle="modal" data-target="#fanChartModal">历史记录
+                </button>
+            </div>
+            <div class="center topLogo">
+                <a href="#"><img th:src="@{/img/bolt/logo.png}"></a>
+            </div>
+            <div class="right topBar">
+                <div class="topTime">时间加载中...</div>
+                <div class="clearfix">
+                    <div class="company fr">
+                        <h3>河北振创</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--Top End!-->
+    <div id="main">
+        <!-- 系统菜单 -->
+        <div class="content">
+            <div class="ctop">
+                <!-- 风车 -->
+                <div class="ltop">
+                    <div class="fanlist"></div>
+                    <div class="ltTitle"></div>
+                    <div class="Fansbg">
+                    </div>
+                </div>
+                <!-- 螺栓数据可视化 -->
+                <div class="rtop" style="width: 82%;">
+                    <div class="beforeBolt">
+                        <div class="Bolt">1号</div>
+                        <div class="Bolt">2号</div>
+                        <div class="Bolt">3号</div>
+                        <div class="Bolt">4号</div>
+                        <div class="Bolt">5号</div>
+                        <div class="Bolt">6号</div>
+                        <div class="Bolt">7号</div>
+                        <div class="Bolt">8号</div>
+                        <div class="Blname">中部法兰螺栓</div>
+                    </div>
+                    <div class="atferBolt">
+                        <div class="Bolta">9号</div>
+                        <div class="Bolta">10号</div>
+                        <div class="Bolta">11号</div>
+                        <div class="Bolta">12号</div>
+                        <div class="Bolta">13号</div>
+                        <div class="Bolta">14号</div>
+                        <div class="Bolta">15号</div>
+                        <div class="Bolta">16号</div>
+                        <div class="Brname">地基法兰螺栓</div>
+                    </div>
+                </div>
+            </div>
+            <div class="clist">
+                <!-- 参数 -->
+                <div class="llist">
+                    <div class="paramN">视图说明</div>
+                    <div class="params" style="height: 81%;display: flex;flex-direction: column;width: 100%;">
+                        <div class="parli">
+                            &nbsp;&nbsp;0°&nbsp;≤&nbsp;松动角度&nbsp;≤&nbsp;5° <span style="color: #00a65a">绿色(安全)</span>
+                        </div>
+                        <div class="parli">
+                            &nbsp; 5°＜松动角度&nbsp;≤&nbsp;40° <span style="color: #9e9d24">黄色(预警)</span>
+                        </div>
+                        <div class="parli">
+                            40°＜松动角度&nbsp;≤&nbsp;360°<span style="color: #9c180f">红色(危险)</span>
+                        </div>
+                        <div class="parli">
+                            风机列表 <span>切换并查看风机螺栓</span>
+                        </div>
+                        <div class="parli">
+                            初始化 <span>螺栓修复后操作</span>
+                        </div>
+                        <div class="parli">
+                            下载源表 <span>保存信息于文件</span>
+                        </div>
+                        <div class="parli">
+                            走势图 <span>单击螺栓查看走势</span>
+                        </div>
+                        <!--                            <div class="parli">-->
+                        <!--                                <div class="namep">存储温度</div>-->
+                        <!--                                <div class="numberp">-40-100℃</div>-->
+                        <!--                            </div>-->
+                    </div>
+                </div>
+                <!-- 松动角度 -->
+                <div class="rlist">
+                    <div style="height: 16%; margin-top: 5px; margin-left: 30px;">松动角度</div>
+                    <div class="rotatelist">
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="c" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;1</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="c" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;2</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="c" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;3</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="c" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;4</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="c" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;5</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="c" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;6</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="c" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;7</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="c" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;8</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="d" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;9</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="d" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;10</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="d" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;11</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="d" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;12</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="d" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;13</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="d" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;14</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="d" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;15</div>
+                        </div>
+                        <div class="rotateE">
+                            <div class="rEtop">
+                                <div class="a">
+                                    <div class="num">360</div>
+                                    <div class="num">300</div>
+                                    <div class="num">240</div>
+                                    <div class="num">180</div>
+                                    <div class="num">120</div>
+                                    <div class="num">60</div>
+                                </div>
+                                <div class="b">
+                                    <div class="d" data-content-before="00">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rEbommot">&nbsp;16</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filterbg"></div>
+    <div class="popup">
+        <a href="javascript:;" class="popupClose"></a>
+        <div class="summary">
+
+            <div class="summaryBottom">
+
+                <div class="summaryLine">
+                    <div class="summaryTit">
+                        <div class="summaryTime">
+                            <div class="startTime">
+                                <input class="startTimeInp" type="datetime-local" step="01" value="">
+                            </div>
+                            <div class="endTime">
+                                <input class="endTimeInp" type="datetime-local" step="01" value="">
+                            </div>
+                            <button id="chl_search_btn" class="btn">查询</button>
+                        </div>
+                        <div class="boltname">
+                            <p id="boltimg"></p>
+                        </div>
+                    </div>
+                    <div id="summaryLine"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<!--  历史记录模态框  -->
+<div class="modal inmodal fade text-center" id="fanChartModal" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="display: inline-block; width: auto;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span
+                        aria-hidden="true">&times;</span><span
+                        class="sr-only">Close</span>
+                </button>
+                <!-- 窗口标题-->
+                <h5 class="modal-title" id="completetitle">历史记录</h5>
+                <!-- 副标题-->
+                <!--  <small class="font-bold" id="completetitle"></small>-->
+                <hr/>
+                <div class="form-group">
+
+                    <!--   水平垂直居中display: flex;align-items: center;   justify-content:center;              -->
+                    <div style="width:1106px;float:left;display: flex;justify-content: center;align-content: center;align-items: baseline;">
+                        <label style="float: left;">聚合</label>
+                        <select id="groupOption" style="float: left;line-height:30px;border: 1px solid #999;">
+                            <option value="">--请选择--</option>
+                            <option value="m">分钟</option>
+                            <option value="h">小时</option>
+                            <option value="d" selected> 天</option>
+                        </select>
+                        <label style="float: left;">&nbsp;&nbsp;&nbsp;&nbsp;日期范围选择:</label>
+                        <input type="text" id="startDateTime" style="width: 150px;float: left;border: 1px solid #999;"
+                               placeholder="yyyy-MM-dd HH:mm:ss"
+                               autocomplete="off">~
+                        <input type="text" id="endDateTime" style="width: 150px;float: left;border: 1px solid #999;"
+                               placeholder="yyyy-MM-dd HH:mm:ss"
+                               autocomplete="off">
+                        <button id="groupBtn" class="btn-info" style="margin-left:10px;float: left;">查询</button>
+                        <button id="groupBtnDown" class="btn-success" style="margin-left:10px;float: left;">
+                            下载到文件
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <!-- 波线图 开始-->
+                <div id="hostoryCurveChart" style="width:1106px;height:450px;"></div>
+                <div id="hostoryCurveMessage" style="width:1106px;height:100px;"></div>
+                <!-- 波线图 结束-->
+            </div>
+
+            <!--            <div class="modal-footer">-->
+            <!--                <button type="button" class="btn btn-warning" data-dismiss="modal">关闭</button>-->
+            <!--                &lt;!&ndash; <button type="button" class="btn btn-primary">保存</button>&ndash;&gt;-->
+            <!--            </div>-->
+        </div>
+    </div>
+</div>
+<canvas id="canvas" style="position: absolute;top: 0;left: 0;"></canvas>
+</body>
+<!--<script type="text/javascript" th:src="@{/js/bolt/naranja.js}"></script>-->
+<script th:src="@{/data/js/ry-ui.js?v=4.3.1}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/bg.js}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/scanboard.js}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/fontscroll.js}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/jquery.animsition.js}"></script>
+<script type="text/javascript" th:src="@{/js/bolt/jquery.nicescroll.js}"></script>
+<!--<script type="text/javascript" th:src="@{/js/bolt/echarts.min.js}"></script>-->
+<script src="/js/echarts.min.js" type="text/javascript"></script>
+<script type="text/javascript" th:src="@{/js/bolt/jquery.dialog.js}"></script>
+
+<script th:src="@{/data/js/common.js}"></script>
+<!-- <script type="text/javascript" src="http://webapi.amap.com/maps?v=1.4.3&key=f8ffe058b8e6f5b05e8ff43ca4207393"></script> -->
+<script th:inline="javascript"> var ctx1 = [[@{/}]]; </script>
+<!--<script type="text/javascript" th:src="@{/js/bolt/index.js}"></script>-->
+<script>
+    // 环形布局
+    var dotLeft = $(".beforeBolt").width() / 2.5;
+    //中心点纵坐标
+    var dotTop = $(".atferBolt").height() / 2.8;
+    //起始角度
+    var stard = 0;
+    //半径
+    var radius = $(".atferBolt").height() / 3;
+    //每一个BOX对应的角度;
+    var avd = 360 / $(".Bolt").length + stard;
+    //每一个BOX对应的弧度;
+    var ahd = avd * Math.PI / 180;
+    //设置圆的中心点的位置
+    // $(".dot").css({"left":dotLeft,"top":dotTop});
+    $(".Bolt").each(function (index, element) {
+        $(this).css({
+            "left": Math.sin((ahd * index) + Math.PI) * radius + dotLeft,
+            "top": Math.cos((ahd * index) + Math.PI) * radius + dotTop
+        });
+    });
+    $(".Bolta").each(function (index, element) {
+        $(this).css({
+            "left": Math.sin((ahd * index) + Math.PI) * radius + dotLeft,
+            "top": Math.cos((ahd * index) + Math.PI) * radius + dotTop
+        });
+    });
+
+    // 左齿轮数组
+    var boltlist = document.querySelectorAll('.Bolt');
+    // 左松动角度数组
+    var rotList = document.querySelectorAll('.rEtop .c');
+
+    // 右齿轮数组
+    var boltlistd = document.querySelectorAll('.Bolta');
+    // 右松动角度数组
+    var rotListd = document.querySelectorAll('.rEtop .d');
+    // 模板数组
+    var wordbglist = document.querySelectorAll('.wordbg')
+
+    //根据风机名称获取螺栓信息（默认是16个），为了改变风机名称颜色使用
+    function getlistForColor(val) {
+        var fontColor = "grey";
+        $.ajax({
+            url: ctx1 + 'guohua/bolt/getList',
+            type: 'get',
+            async: false,
+            data: {
+                name: val
+            },
+            success: function (resd) {
+                let res = resd.data;
+                if (!!res) {
+                    //alert(res);
+                    //debugger;
+                    for (let i = 0; i < res.length; i++) {
+                        //console.log(res[i]);
+                        if (res[i].Bcolor == 'boltr') {
+                            fontColor = 'red';
+                            break;
+                        } else if (res[i].Bcolor == 'bolt') {
+                            continue;
+                        } else {
+                            fontColor = 'green';
+                        }
+                    }
+                }
+            }
+        })
+        //console.log("fontColor: " + fontColor);
+        return fontColor;
+    }
+
+    function getlist(val) {
+        $.ajax({
+            url: ctx1 + 'guohua/bolt/getList',
+            type: 'get',
+            data: {
+                name: val
+            },
+            success: function (resd) {
+                let res = resd.data;
+                // if (!!res) {
+                //     $('.ltTitle').text(val)
+                //     $('.wordbg').text($('.ltTitle').text())
+                //     // console.log(res)
+                //     boltlist.forEach((item, i) => {
+                //         if (i < res.length - 1 || i == res.length - 1) {
+                //             // console.log(i)
+                //             // console.log(res[i])
+                //             // console.log(res[i].Bcolor)
+                //             // console.log("url(/img/bolt/" + res[i].Bcolor + ".png)")
+                //             item.style.backgroundImage = "url(/img/bolt/" + res[i].Bcolor + ".png)"
+                //         }
+                //     });
+                //
+                //     rotList.forEach((item, i) => {
+                //         if (i < res.length - 1 || i == res.length - 1) {
+                //             let Rlength = res[i].Rnum / 360 * 100;
+                //             item.style.backgroundColor = res[i].Rcolor;
+                //             item.style.transform = "translateY(-" + Rlength + "%)";
+                //             item.attributes[1].value = res[i].Rnum;
+                //         }
+                //     })
+                //
+                //     // console.log(boltlistd, i)
+                //     boltlistd.forEach((item, i) => {
+                //         // console.log(res[i])
+                //         if (i < res.length - 1 || i == res.length - 1) {
+                //             // if (i >= 8) {
+                //             item.style.backgroundImage = "url(/img/bolt/" + res[i + 8].Bcolor + ".png)"
+                //             // }
+                //         }
+                //     });
+                //     // console.log(res)
+                //     rotListd.forEach((item, i) => {
+                //         //console.log("szq i:" + i);
+                //         //debugger;
+                //         if (i < res.length - 1 || i == res.length - 1) {
+                //             // if (i >= 8) {
+                //             let Rlengths = res[i + 8].Rnum / 360 * 100;
+                //             // console.log(res[i].Rcolor)
+                //             item.style.backgroundColor = res[i + 8].Rcolor;
+                //             item.style.transform = "translateY(-" + Rlengths + "%)";
+                //             //if (res[i + 8].Bcolor !== 'bolt') item.style.transform = "translateY(-" + Rlengths + "%)";
+                //             item.attributes[1].value = res[i + 8].Rnum;
+                //             // }
+                //         }
+                //     })
+                //     // console.log(wordbglist)
+                //     // console.log(res)
+                //     // console.log(i)
+                //     wordbglist.forEach((item, i) => {
+                //         if (i == 0) {
+                //             item.innerHTML = $('.ltTitle').text()
+                //         } else if (i < res.length) {
+                //             item.innerHTML = res[i - 1].Rnum + '°'
+                //         }
+                //     })
+                //
+                // }
+            }
+        })
+    }
+
+    //初始化
+    getlist();
+    //2分钟刷新一次
+    setInterval(
+        function () {
+            getlist($('.ltTitle').text())
+        }
+        , 10000);
+
+    //点击触发下载源表
+    $('#exported').on('click', function () {
+        window.parent.$.modal.confirm("确定下载吗？", function () {
+            takeScreenshot();
+        });
+
+    })
+
+    //点击弹出历史记录
+    var hostoryChart;
+    $('#waveform').on('click', function () {
+        onDatetimelayui();
+        bolt_hostoryCurve_echarts();
+    });
+
+    // 初始化按钮函数
+    // function narn(type) {
+    //     naranja()[type]({
+    //         title: '初始化操作提示',
+    //         text: '单击确认即可数据初始化',
+    //         timeout: 'keep',
+    //         buttons: [{
+    //             text: '确定',
+    //             click: function (e) {
+    //                 $.get(ctx1 + 'guohua/bolt/reset',
+    //                     {
+    //                         name: $('.ltTitle').text(),
+    //                     },
+    //                     function (data, status) {
+    //                         getlist();
+    //                         naranja().success({
+    //                             title: '通知',
+    //                             text: data.msg
+    //                         })
+    //                     });
+    //             }
+    //         }, {
+    //             text: '取消',
+    //             click: function (e) {
+    //                 e.closeNotification()
+    //             }
+    //         }]
+    //     })
+    // }
+
+    // 确认框：标题+提示语+描述文本+确认+取消
+    $('#confirm').click(function () {
+        $.sendConfirm({
+            title: '初始化操作确认提示',
+            msg: '请检查螺栓松动问题已修复，该项操作不可复位。',
+            desc: '是否初始化角度初始值？',
+            button: {
+                confirm: '确认',
+                cancel: '取消'
+            },
+            onConfirm: function () {
+                let eventobj = $('.ltTitle').text()
+                $.get(ctx1 + 'guohua/bolt/reset',
+                    {
+                        name: $('.ltTitle').text(),
+                    },
+                    function (data, status) {
+                        getlist(eventobj);
+                        getFanList();
+                    });
+            },
+            onCancel: function () {
+            },
+            onClose: function () {
+            }
+        });
+    });
+
+    //   生成列表
+    $(".fanlist").hide()
+    $(".fanlist").width($('.ltop').width())
+    $(".fanlist").height($('.ltop').height())
+
+    function getFanList() {
+        $.post(ctx1 + 'guohua/bolt/listall',
+            {
+                pageSize: 9999,
+                pageNum: 1,
+            },
+            function (data) {
+                $('.fanlist').empty();
+                // console.log(data["device_list"][0]);
+                let list = data.map["device_list"];
+                //保存全局变量
+                $.config = data.map;
+                // console.log(list)
+                if ($('.ltTitle').val() === "") {
+                    $('.ltTitle').text(list[0]["channel_name"]);
+                }
+                list.forEach(item => {
+                    //console.log(item["channel_name"])
+                    //改变风机名称颜色
+                    //debugger;
+                    let fontColor2 = getlistForColor(item["channel_name"]);
+                    //console.log("fontColor2: " + fontColor2);
+                    //去掉【_螺栓】后会影响读取数据库数据，拼的表名不存在，故而列表的风机名称不能改。
+                    let fanName = item["channel_name"];
+                    //let fanName = item["channel_name"].replace("_螺栓","");
+                    let val = `<div class='abc' style="color:${fontColor2}">${fanName}</div>`;
+                    //$(val).css("color",fontColor2);
+                    //console.log("$(val).prop(\"outerHTML\");: " + $(val).prop("outerHTML"));
+                    $('.fanlist').append(val);
+                });
+            });
+    }
+
+    //初始化
+    getFanList();
+    //十分钟刷新一次
+    setInterval(
+        function () {
+            console.log("十分钟刷新一次:getFanList()");
+            getFanList();
+        }
+        , 10000);
+
+    $('.summaryBtn').on('click', function () {
+        $(".fanlist").toggle(500)
+    })
+    $(document).on('click', '.abc', function (e) {
+        var eventobj = e.currentTarget.innerHTML
+        getlist(eventobj);
+        $(".fanlist").hide(500)
+    })
+    $("#groupBtn").on('click', function () {
+        // let startTime = $("#startDateTime").val();
+        // let endTime = $("#endDateTime").val();
+        // let groupOption = $("#groupOption option:selected").val();
+        // 刷新图表
+        bolt_hostoryCurve_echarts();
+        // console.log(startTime,endTime,groupOption);
+
+    })
+    //下载文件
+    $("#groupBtnDown").on('click', function () {
+        //
+        // $.modal.confirm("确定下载吗？", function () {
+        // console.log(window.parent.$.modal);
+        window.parent.$.modal.loading("正在导出数据，请稍候...");
+        postDownLoadFile({
+            url: 'bolt/download',
+            method: 'post',
+            data: {
+                table_name: $.config.project + "_" + $('.ltTitle').text(),
+                startTime: $("#startDateTime").val(),
+                endTime: $("#endDateTime").val(),
+                groupOption: $("#groupOption option:selected").val()
+            }
+
+        });
+
+        window.parent.$.modal.closeLoading();
+        // });
+    });
+
+    // 时间选择器有变化时触发
+    function onDatetimelayui() {
+        // <!-- laydate时间选择器 -->
+        layui.use('laydate', function () {
+            var laydate = layui.laydate;
+            var start = laydate.render({
+                elem: '#startDateTime'
+                , type: 'datetime'
+                , format: 'yyyy/MM/dd HH:mm:ss'
+                , ready: function (date) {//设置默认值,选择日期不选择时分秒时的默认值
+                    this.dateTime.hours = '00';
+                    this.dateTime.minutes = '00';
+                    this.dateTime.seconds = '00';
+                }
+                , done: function (value, date, endDate) {
+                    end.config.min = {
+                        year: date.year,
+                        month: date.month - 1,
+                        date: date.date,
+                        hours: date.hours,
+                        minutes: date.minutes,
+                        seconds: date.seconds
+                    }; //开始日选好后，重置结束日的最小日期
+                }
+            })
+            var end = laydate.render({
+                elem: '#endDateTime'
+                , type: 'datetime'
+                , format: 'yyyy/MM/dd HH:mm:ss'
+                , done: function (value, date, endDate) {
+                    start.config.max = {
+                        year: date.year,
+                        month: date.month - 1,
+                        date: date.date,
+                        hours: date.hours,
+                        minutes: date.minutes,
+                        seconds: date.seconds
+                    }; //结束日选好后，重置开始日的最大日期
+                }
+            });
+        });
+
+    }
+
+    //指定modal2的历史峰值曲线图表的配置项和数据
+    function bolt_hostoryCurve_echarts(tableName) {
+
+        // tableName = $("#project_name", parent.document).toString() + "_" + $('.ltTitle').text()+"_螺栓";
+        // console.log($.config);
+        tableName = $.config.project + "_" + $('.ltTitle').text();
+        // console.log(tableName);
+        let xAxisData = [], hostorySeries = [], hostoryOption;
+        // 初始化图表l
+        if (hostoryChart) {
+            xAxisData = [];
+            hostorySeries = [];
+            hostoryChart.clear();
+        }
+        hostoryChart = echarts.init(document.getElementById('hostoryCurveChart'), 'dark');
+        // console.log(hostoryChart);
+        $.ajax({
+            url: "bolt/hostoryCurve",
+            type: "POST",
+            data: {
+                table_name: tableName,
+                startTime: $("#startDateTime").val(),
+                endTime: $("#endDateTime").val(),
+                groupOption: $("#groupOption option:selected").val()
+                // table_name: '国华东台风电场_44号主风机振动_振动'
+                // pageSize: 9999,
+                // pageNum: pageNum
+            },
+            async: false,
+            success: function (resultMap) {
+                let list = resultMap.data;
+                // console.log(list);
+                let seriesdataList = [], nameList = [];
+                // 验证数据是否为空
+                if (list.length > 0) {
+                    // 重置图表样式
+                    $('#hostoryCurveChart').show();
+                    $('#hostoryCurveMessage').html("").hide();
+                    // 准备二位数组数据占位
+                    let rowKey = Object.keys(list[0]);
+                    for (let i = 0; i < (rowKey.length - 1); i++) {
+                        seriesdataList[i] = [];
+                        nameList[i] = rowKey[i + 1];
+                    }
+
+                    //处理数据；
+                    for (let i = 0; i < list.length; i++) {
+                        let rowValue = Object.values(list[i]);
+                        // console.log('=========第' + i + '行：' + row);
+                        // 获取x轴
+                        xAxisData[i] = rowValue[0];
+                        for (let c = 1; c < rowValue.length; c++) {//32
+                            let cell = rowValue[c];
+                            // console.log(c - 1 + "组(32):" + i + "条(1千):" + cell);
+                            seriesdataList[c - 1][i] = cell;
+                        }
+                    }
+                    // ================开始处理历史峰值曲线图表。
+                    for (let i = 0; i < seriesdataList.length; i++) {
+                        // console.log(seriesdataList.length);
+                        hostorySeries.push({
+                            name: nameList[i],
+                            type: 'line',
+                            symbol: "none",// 去掉小圆点
+                            // itemStyle: {normal: {color: '#fa6304', label: {show: !0, position: "top"}}},
+                            itemStyle: {
+                                normal: {
+                                    lineStyle: {
+                                        width: 0.5// 0.1的线条是非常细的了
+                                    }
+                                }
+                            },
+                            data: seriesdataList[i]
+                        });
+                    }
+                    // console.log("时间" + xAxisData);
+                    // console.log("第一条" + seriesdataList[0]);
+                    // console.log("最后一条" + seriesdataList[seriesdataList.length - 1]);
+                    // return;
+
+                    hostoryOption = {
+                        // title: {
+                        //     text: 'Stacked Line'
+                        // },
+                        tooltip: {//鼠标悬浮窗设置
+                            trigger: 'axis',
+                            confine: true,
+                            textStyle: {
+                                // color:'#000000',//字体颜色
+                                fontSize: 8//字体大小
+                            }
+                        },
+                        legend: { //颜色提示
+                            // data: ['Email', 'Union Ads', 'Video Ads', 'Direct', 'Search Engine']
+                            show: true,
+                            data: nameList
+                        },
+                        grid: {
+                            left: '7%',
+                            right: '2%',
+                            bottom: '22%'
+                        },
+                        xAxis: {
+                            type: 'category',
+                            boundaryGap: false,
+                            axisLabel: {
+                                rotate: 50,//展示斜角度
+                                textStyle: {
+                                    color: "#82ffe6" //X轴文字颜色
+                                }
+                            },
+                            data: xAxisData
+                        },
+                        yAxis: {
+                            axisLabel: {
+                                show: true,
+                                textStyle: {
+                                    color: "#ebf8ac" //y轴文字颜色
+                                }
+                            },
+                            scale: true,//y轴数据自适应
+                        },
+                        toolbox: {
+                            right: 10,
+                            feature: {
+                                dataZoom: {
+                                    yAxisIndex: 'none'
+                                },
+                                magicType: {//动态类型切换'line', 'bar', 'stack'
+                                    type: ['line', 'bar']
+                                },
+                                // restore: {},还原按钮
+                                saveAsImage: {}
+                            }
+                        },
+                        dataZoom: [
+                            {
+                                startValue: 0
+                            },
+                            {
+                                type: 'inside'
+                            }
+                        ],
+                        series: hostorySeries
+                    };
+                    // 装载数据图表并监听窗口变化
+                    hostoryChart.setOption(hostoryOption);
+                    window.addEventListener('resize', hostoryChart.resize);
+                } else {
+                    $('#hostoryCurveChart').hide();
+                    $('#hostoryCurveMessage').html('<h1>该测点[' + tableName + ']数据表不存在!</h1>').show();
+                }
+            }
+        });
+
+    }
+
+    //下载源表处理函数
+    function takeScreenshot() {
+        //debugger;
+        //全部风机excel数据打包下载，传所有风机名称
+        let fanNameArr = [];
+        let $fanList = $('div.abc');
+        $.each($fanList, function (index, element) {
+            //alert($(element).text());
+            fanNameArr.push($.config.project + "_" + $(element).text());
+        });
+
+        postDownLoadFile({
+            url: 'bolt/downloadAllList',
+            method: 'post',
+            data: {
+                //table_name: $.config.project + "_" + $('.ltTitle').text(),
+                table_names: fanNameArr
+            }
+
+        });
+    }
+
+    // const node = document.getElementById('main')
+    // const exportdom = document.getElementById('dd')
+    // html2canvas(node, {
+    //     useCORS: true,
+    //     height: node.offsetHeight,
+    //     width: node.offsetWidth,
+    //     scrollY: 0,
+    //     scrollX: 0,
+    // }).then(async (canvas) => {
+    //     let oImg = new Image();
+    //     oImg.style.display = 'none',
+    //         oImg.src = canvas.toDataURL();  // 导出图片
+    //     exportdom.appendChild(oImg);  // 将生成的图片添加到body
+    // }).then(() => {
+    //     $("#dd").wordExport();
+    // })
+    // }
+    // 让风电的自动滚动隐藏
+    $("#autoScroll", parent.document).hide();
+</script>
+</html>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.data.bolt.customer.mapper.CustomerProjectMapper">
+
+    <resultMap type="CustomerProject" id="CustomerProjectResult">
+        <result property="id"    column="id"    />
+        <result property="proName"    column="pro_name"    />
+        <result property="proCode"    column="pro_code"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCustomerProjectVo">
+        select id, pro_name, pro_code, update_time from customer_project
+    </sql>
+
+    <select id="selectCustomerProjectList" parameterType="CustomerProject" resultMap="CustomerProjectResult">
+        <include refid="selectCustomerProjectVo"/>
+        <where>
+            <if test="proName != null  and proName != ''"> and pro_name like ('%' + #{proName} + '%')</if>
+            <if test="proCode != null  and proCode != ''"> and pro_code = #{proCode}</if>
+        </where>
+    </select>
+
+    <select id="selectCustomerProjectById" parameterType="Long" resultMap="CustomerProjectResult">
+        <include refid="selectCustomerProjectVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertCustomerProject"   useGeneratedKeys="true"  parameterType="CustomerProject" keyProperty="id">
+        insert into customer_project
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+
+            <if test="proName != null">pro_name,</if>
+            <if test="proCode != null">pro_code,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+
+            <if test="proName != null">#{proName},</if>
+            <if test="proCode != null">#{proCode},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCustomerProject" parameterType="CustomerProject">
+        update customer_project
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="proName != null">pro_name = #{proName},</if>
+            <if test="proCode != null">pro_code = #{proCode},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCustomerProjectById" parameterType="Long">
+        delete from customer_project where id = #{id}
+    </delete>
+
+    <delete id="deleteCustomerProjectByIds" parameterType="String">
+        delete from customer_project where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="selectAll" resultMap="CustomerProjectResult">
+        select id, pro_name, pro_code, update_time from customer_project order by pro_name
+    </select>
+    <select id="selectByCode" resultMap="CustomerProjectResult">
+        select id, pro_name, pro_code, update_time from customer_project where pro_code=#{proCode}
+    </select>
+</mapper>

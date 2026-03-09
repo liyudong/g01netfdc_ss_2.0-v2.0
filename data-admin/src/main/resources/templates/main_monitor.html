@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('用户列表')"/>
+    <th:block th:include="include :: layout-latest-css"/>
+    <th:block th:include="include :: ztree-css"/>
+    <th:block th:include="include :: main-monitor"/>
+    <script type="text/javascript" src="/js/echarts.min.js"></script>
+    <script src="/js/mqtt.min.js" type="text/javascript"></script>
+    <link rel="stylesheet" type="text/css" href="/css/ns-default.css"/>
+    <link rel="stylesheet" type="text/css" href="/css/ns-style-growl.css"/>
+    <link rel="stylesheet" type="text/css" href="/css/toastr.css"/>
+    <script src="/js/modernizr.custom.js" type="text/javascript"></script>
+    <script src="/js/classie.js" type="text/javascript"></script>
+    <script src="/js/jquery.min.js" type="text/javascript"></script>
+    <script src="/js/toastr.min.js" type="text/javascript"></script>
+
+</head>
+<body class="gray-bg">
+
+<div class="ui-layout-west">
+    <div class="box box-main">
+        <div class="box-header" style="background-color: #2F4050;color:#F7F9FAFF">
+            <div class="box-title ">
+                <i class="fa icon-grid"></i> 监测点列表
+            </div>
+            <div class="box-tools pull-right">
+
+                <button type="button" class="btn btn-box-tool" id="btnExpand" title="展开"
+                        style="display:none;"><i class="fa fa-chevron-up"></i></button>
+                <button type="button" class="btn btn-box-tool" id="btnCollapse" title="折叠"><i
+                        class="fa fa-chevron-down"></i></button>
+                <button type="button" class="btn btn-box-tool" id="btnRefresh" title="刷新"><i
+                        class="fa fa-refresh"></i></button>
+            </div>
+        </div>
+        <!--        <div class="ui-layout-content">-->
+        <!--            <div id="tree" class="ztree"></div>-->
+        <!--        </div>-->
+        <div class="navbox" id="navbox_list">
+            <ul class="nav" id="projectlist">
+                <!--                <li><a href="#">XHTML1111111111111111111111</a></li>-->
+            </ul>
+        </div>
+    </div>
+</div>
+<!--中间部分-->
+<div class="ui-layout-center">
+    <div class="row">
+        <!-- data波线图 -->
+        <div class="col-sm-12">
+            <div class="container-div">
+                <div class="row">
+                    <div class="col-sm-12 select-table table-striped">
+                        <!--                        <div class="ibox-content">-->
+                        <div id="passageway" style="width:1106px;height:250px;"></div>
+                        <!--                        </div>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 最大值波线图 -->
+        <div class="col-sm-12">
+            <div class="container-div">
+                <div class="row">
+                    <div class="col-sm-12 select-table table-striped">
+                        <div id="maxpassageway" style="width:1106px;height:150px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--数据库列表读取&ndash;&gt;-->
+        <div class="col-sm-12">
+            <div class="container-div">
+                <div class="row">
+                    <div class="col-sm-12 select-table table-striped">
+
+                        <div style="border: dotted teal;" class="panel-group" id="accordion">
+                            <div class="panel panel-default ">
+                                <div class="panel-heading">
+                                    <h4 class="panel-title">
+                                        <a class="btn btn-primary btn-lg" data-toggle="collapse"
+                                           data-parent="#accordion"
+                                           href="#collapseThree">
+                                            <div class="glyphicon glyphicon-list" style="text-align: center;">
+                                                点击查看最近振动预警
+                                            </div>
+                                        </a>
+                                    </h4>
+                                </div>
+                                <div id="collapseThree" class="panel-collapse collapse">
+                                    <div class="panel-body">
+                                        <!-- 最近振动预警-->
+                                        <table id="collapse-table" data-live-search="false"></table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id = "qiangzhenPanel" style="border: dotted teal;">
+                            <table id="bootstrap-table" data-live-search="false">
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="ui-layout-east">
+    <div class="row">
+        <!-- 轮播图 280*280-->
+        <div class="col-sm-12">
+            <div class="swiper-container fl">
+                <div class="swiper-wrapper">
+                    <!-- 配置轮播图 -->
+                    <div id="myCarousel" class="carousel slide" data-ride="carousel">
+                        <!--   ajax显示团偏下方原点-->
+                        <ol id="image_slide" class="carousel-indicators">
+                        </ol>
+                        <!--   ajax显示图片-->
+                        <div id="carousel_img" class="carousel-inner" role="listbox">
+                        </div>
+                        <!-- 轮播图左右按钮 -->
+                        <!--<a class="left carousel-control" href="#myCarousel" role="button" data-slide="prev">
+                    <span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
+                    <span class="sr-only">Previous</span>
+                </a>
+                <a class="right carousel-control" href="#myCarousel" role="button" data-slide="next">
+                    <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+                    <span class="sr-only">Next</span>
+                </a>-->
+                    </div>
+                </div>
+                <div class="swiper-pagination"></div>
+                <div class="swiper-button-prev"></div>
+                <div class="swiper-button-next"></div>
+            </div>
+        </div>
+        <!--  电量柱状图-->
+        <div class="col-sm-12">
+            <div class="box box-main">
+                <div class="box-header " style="background-color: #2F4050;color:#F7F9FAFF">
+                    <div class="box-title">
+                        <i class="fa icon-grid"></i> 电量统计
+                    </div>
+                </div>
+                <div id="elcectricity" style="width:400px;height:350px;background-color: #181432;"></div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+<th:block th:include="include :: footer"/>
+<th:block th:include="include :: layout-latest-js"/>
+<!--<th:block th:include="include :: echarts-min-js"/>-->
+<!--<th:block th:include="include :: mqtt_utils"/>-->
+<!--<th:block th:include="include :: paho-mqtt-min"/>-->
+<!--<th:block th:include="include :: mqtt-min-js"/>-->
+<!--<th:block th:include="include :: require"/>-->
+<script th:inline="javascript" charset=“GBK”>
+    var lastWarnTime = 0;
+
+    var prefix = ctx + "longyangxia/monitor";
+
+    //获取当前网址，如： http://localhost:8888/uimcardprj/share/meun.jsp
+    var curWwwPath = window.document.location.href;
+    //获取主机地址之后的目录，如： uimcardprj/share/meun.jsp
+    var pathName = window.document.location.pathname;
+    var pos = curWwwPath.indexOf(pathName);
+    //获取主机地址，如： http://localhost:8083
+    var ipPath = curWwwPath.substring(0, pos);
+
+    // 获取http://下标
+    var startIndex = curWwwPath.indexOf('//') + 2;
+
+    if (curWwwPath.indexOf(":") !== -1) {
+        var endIndex = curWwwPath.lastIndexOf(":");
+    }
+    var serverPath = curWwwPath.substring(startIndex, endIndex);
+    console.log('【' + ipPath + '】【' + serverPath + '】');
+    // 定义客户端
+    var client;
+    // 定义中部第1个图表和参数
+    var myChart1 = echarts.init(document.getElementById('passageway'));
+    myChart1.resize();
+    var option1;
+    // 定义中部第2个图表和参数
+    var myChart2 = echarts.init(document.getElementById('maxpassageway'));
+    var option2;
+    // 定义右侧电量图表和参数
+    var myChart3 = echarts.init(document.getElementById('elcectricity'));
+    // 存放电量标记和x轴数据
+    var ecAxisArr = new Array();
+    // 存放电量数据，maths中的第6位数值
+    var ecArr = new Array();
+    var option3;
+    // 存放maths中的最大值数据数组
+    var maxArr1 = new Array();
+    var maxArr2 = new Array();
+    var maxArr3 = new Array();
+
+    $(function () {
+        var panehHidden = false;
+        if ($(this).width() < 769) {
+            panehHidden = true;
+        }
+        $('body').layout({
+            initClosed: panehHidden,
+            west__size: 260,
+            east__size: 406
+        });
+        // sql server数据库qqiangzhen表
+        qiangzhentable();
+        warnTable();
+        // 左侧列表
+        queryProjectList();
+        // data图表
+        passagewaylist('');
+        // max最大值图表
+        maxpassagewaylist();
+        $(document).ready(function () {
+            if (typeof (WebSocket) != "function") {
+                var webstr = "您的浏览器不支持websocket，请更换浏览器！";
+                console.log(webstr);
+                alert(webstr);
+            }
+        })
+
+        // 动态获取轮播图地址
+        $.ajax({
+            type: "POST",
+            url: prefix + "/rotation",
+            dataType: "json",
+            success: function (data) {
+                for (var i = 0; i < data.length; i++) {
+
+                    if (i == 0) {
+                        // data[i] = '/carouse/三峡大丰风电场_2号风机.JPG';
+                        // alert(data[i])
+                        $('#carousel_img').append('<div class="item active "><img src="' + data[i] +
+                            '" style="max-width: 400px;height:400px;margin:0 auto;"' +
+                            ' class="rounded img-fluid"></div>');
+                        $('#image_slide').append('<li data-target="#myCarousel" data-slide-to="' +
+                            i + '" class="active"></li>');
+
+                    } else {
+                        $('#carousel_img').append('<div class="item"><img src="' + data[i] +
+                            '" style="max-width: 400px;height:400px;margin:0 auto;"' +
+                            ' class="rounded img-fluid"></div>');
+                        $('#image_slide').append('<li data-target="#myCarousel" data-slide-to="' +
+                            i + '" ></li>');
+                    }
+
+                }
+            }
+        });
+        // 轮播切换时间设置为3秒，默认是5秒
+        $('#myCarousel').carousel({
+            interval: 3000
+        });
+        // 电量统计柱状图
+        elcectricity();
+
+        // 连接连接MQTT服务器
+        mqttConnector();
+    });
+
+    // 最近振动预警
+    function warnTable() {
+        var options = {
+            url: prefix + "/qiangzhentable/banner",
+            method: 'post',
+            showSearch: false,
+            pagination: true, //是否分页
+            sidePagination: 'client', //server:服务器端分页|client：前端分页
+            showRefresh: true,
+            showToggle: true,
+            showColumns: true,
+
+            // modalName: "用户",
+            columns: [{
+                checkbox: true,
+                visible: false
+            },
+                {
+                    field: '监测仪或测点编号',
+                    title: '监测仪或测点编号'
+                },
+                {
+                    field: '时间',
+                    title: '时间',
+                    sortable: true
+                },
+                {
+                    field: '烈度值度',
+                    title: '烈度值度',
+                    sortable: true
+                }
+            ],
+            onLoadSuccess: function () {
+            },
+            onLoadError: function () {
+                showTips("数据加载失败！");
+            },
+            responseHandler: function (res) {
+                // console.log(res)
+                return res.rows
+            }
+        };
+        $('#collapse-table').bootstrapTable(options);
+        $('#collapseThree').find(".fixed-table-toolbar").append("<h1 style='margin-top: 0;'>最近振动预警列表</h1>");
+    }
+
+    function qiangzhentable() {
+        var options = {
+            url: prefix + "/qiangzhentable",
+            method: 'post',
+            showSearch: false,
+            pagination: true, //是否分页
+            sidePagination: 'client', //server:服务器端分页|client：前端分页
+            showRefresh: true,
+            showToggle: true,
+            showColumns: true,
+
+            // modalName: "用户",
+            columns: [{
+                checkbox: true,
+                visible: false
+            },
+                {
+                    field: 'name',
+                    title: '监测仪或测点编号'
+                },
+                {
+                    field: 'time',
+                    title: '时间',
+                    sortable: true
+                },
+                {
+                    field: 'intensity',
+                    title: '烈度值度'
+                },
+                {
+                    field: 'max_acceleration',
+                    title: '各方向最大加数度g'
+                    // visible: false
+                },
+                {
+                    field: 'max_displacement',
+                    title: '各方向最大位移mm'
+                },
+                {
+                    field: 'seismic_wave',
+                    title: '地震波持续时间s'
+                }
+            ],
+            onLoadSuccess: function () {
+            },
+            onLoadError: function () {
+                showTips("数据加载失败！");
+            },
+            responseHandler: function (res) {
+                // console.log(res)
+                return res.rows
+            }
+        };
+        $('#bootstrap-table').bootstrapTable(options);
+        $('#qiangzhenPanel').find(".fixed-table-toolbar").append("<h1 style='margin-top: 0;'>强震列表</h1>");
+
+    }
+
+    function fetchTopEvent() {
+        $.ajax({
+            type: "POST",
+            url: prefix + "/qiangzhentable/banner",
+            dataType: "json",
+            success: function (data) {
+                let rowData = data.rows;
+                let i = rowData.length - 1;
+                // console.log(rowData[i].时间 + lastWarnTime);
+                for (i >= 0; i--;) {
+                    if (lastWarnTime < rowData[i].时间 || lastWarnTime == 0) {
+                        lastWarnTime = rowData[i].时间;
+                        let warnTimeObj = new Date(lastWarnTime);
+                        // console.log("时间", warnTimeObj)
+                        let day = warnTimeObj.getDate();
+                        let year = warnTimeObj.getFullYear();
+                        let month = warnTimeObj.getMonth() + 1;
+                        let todayTimeObj = new Date();
+                        let t_day = todayTimeObj.getDate();
+                        let t_year = todayTimeObj.getFullYear();
+                        let t_month = todayTimeObj.getMonth() + 1;
+                        if (t_day === day && t_year === year && t_month === month) {
+                            // var msg = '<p>在' + rowData[i].时间 + '时，' + rowData[i].监测仪或测点编号 + '的烈度值度为' + rowData[i]
+                            //     .烈度值度 + '。</p>';
+                            var msg = '在' + rowData[i].时间 + '时，' + rowData[i].监测仪或测点编号 + '的烈度值度为' + rowData[i]
+                                .烈度值度 + '。</p>';
+                            // 警告
+
+                            // 需要引入css和js及jquery，
+                            toastr.options.closeButton = true;
+                            toastr.options.tapToDismiss = false;
+                            toastr.options.newestOnTop = true;
+                            toastr.options.timeOut = 0;
+                            toastr.options.extendedTimeOut = 0;
+                            toastr.options.positionClass = 'toast-top-right';
+                            toastr.warning(msg, '报警信息')
+                            // var notification = new NotificationFx({
+                            //     wrapper: document.body,
+                            //     message: msg,
+                            //     layout: 'bar',//growl|attached|bar|other
+                            //     effect: 'scale',//scale|slide|genie|jelly
+                            //     type: 'error', // notice, warning, error or success
+                            //     ttl: 86400 * 1000,
+                            // });
+                            // notification.show();
+                        }
+                    }
+                }
+            }
+
+        });
+    }
+
+    // 获取左侧列表
+    function queryProjectList() {
+        // alert(prefix + "/leftprojectlist");
+        $.ajax({
+            type: "POST",
+            url: prefix + "/leftprojectlist",
+            dataType: "json",
+            success: function (data) {
+                for (var i = 0; i < data.measuringpoint.length; i++) {
+                    $('#projectlist').append('<li><a  href="javascript:void(0);" onclick="projectclick(\'' +
+                        data.topicname[i] + '\');return false;">' + data.measuringpoint[i] + '</a></li> '
+                    );
+                    ecAxisArr.push(data.topicname[i]);
+                    ecArr.push(100);
+                }
+            }
+
+        });
+
+    }
+
+    // 展开列表
+    $('#btnExpand').click(function () {
+        $('#navbox_list').show();
+        $(this).hide();
+        $('#btnCollapse').show();
+    });
+
+    // 折叠列表
+    $('#btnCollapse').click(function () {
+        $('#navbox_list').hide();
+        $(this).hide();
+        $('#btnExpand').show();
+    });
+
+    // 刷新左侧列表
+    $('#btnRefresh').click(function () {
+        $('#projectlist li').remove();
+        queryProjectList();
+    });
+
+    // 左侧点击事件
+    var topic = '';
+
+    function projectclick(projectvalue) {
+        // console.log(topic + "——" + projectvalue);
+        if (projectvalue !== topic) {
+            // console.log('重新初始化max!');
+            maxArr1 = new Array();
+            maxArr2 = new Array();
+            maxArr3 = new Array();
+        } else {
+            return;
+        }
+        if (topic) {
+            // 取消订阅之前的topic
+            unsubscribe(topic)
+        }
+        topic = projectvalue;
+        // alert(projectvalue);
+        // 1、处理data波形图
+        passagewaylist();
+        // 2、处理最大值波形图
+        maxpassagewaylist();
+        // 取消订阅之前的topic
+        // client.unsubscribe(topic);
+        // 重新订阅topic
+        subscribe(projectvalue);
+
+    }
+
+    $(window).unload(function () {
+        console.log("页面关闭，注销订阅：" + topic);
+        unsubscribe(topic);
+        closeMqttConn();
+    });
+
+    // data波线图处理
+    function passagewaylist() {
+        //指定图表的配置项和数据
+        myChart1.setOption(
+            (option1 = {
+                //borderColor: '#181432',
+                backgroundColor: '#181432',
+                title: [{
+                    text: '监测点:' + topic,
+                    left: '1%',
+                    textStyle: {
+                        color: '#fcfdfb'
+                    },
+                },
+                    {
+                        text: '通道1:●',
+                        left: 200,
+                        textStyle: {
+                            color: '#01FCE3',
+                            fontSize: 15
+                        },
+                    },
+                    {
+                        text: '通道2:●',
+                        left: 260,
+                        textStyle: {
+                            color: '#fc0144',
+                            fontSize: 15
+                        },
+                    },
+                    {
+                        text: '通道3:●',
+                        left: 320,
+                        textStyle: {
+                            color: '#0334fa',
+                            fontSize: 15
+                        },
+                    }
+                ],
+                tooltip: {
+                    trigger: 'axis'
+                },
+                grid: {
+                    left: '5%',
+                    right: '5%',
+                    bottom: '15%'
+                },
+                xAxis: {
+                    data: [],
+                    axisLabel: {
+                        show: true,
+                        textStyle: {
+                            color: "#82ffe6" //X轴文字颜色
+                        }
+                    },
+                },
+                yAxis: {
+                    axisLabel: {
+                        show: true,
+                        textStyle: {
+                            color: "#ebf8ac" //X轴文字颜色
+                        }
+                    },
+                },
+                toolbox: {
+                    right: 10,
+                    feature: {
+                        dataZoom: {
+                            yAxisIndex: 'none'
+                        },
+                        restore: {},
+                        saveAsImage: {}
+                    }
+                },
+                dataZoom: [{
+                    startValue: 0
+                },
+                    {
+                        type: 'inside'
+                    }
+                ],
+                visualMap: {
+                    right: 5,
+                    show: true
+                },
+                series: [{
+                    name: '通道描述',
+                    type: 'line',
+                    lineStyle: {
+                        color: '#01FCE3'
+                    },
+                    data: []
+                },
+                    {
+                        name: '通道描述',
+                        type: 'line',
+                        lineStyle: {
+                            color: '#fc0144'
+                        },
+                        data: []
+
+                    },
+                    {
+                        name: '通道描述',
+                        type: 'line',
+                        lineStyle: {
+                            color: '#0334fa'
+                        },
+                        data: []
+                    }
+                ]
+            })
+        );
+
+        //
+    }
+
+    // 最大值波线图处理
+
+
+    function maxpassagewaylist() {
+        //指定图表的配置项和数据
+        myChart2.setOption(
+            (option2 = {
+                //borderColor: '#181432',
+                backgroundColor: '#181432',
+                title: [{
+                    text: '最大值:' + topic,
+                    left: '1%',
+                    textStyle: {
+                        color: '#fcfdfb'
+                    }
+                }, ,
+                    {
+                        text: '通道1:●',
+                        left: 200,
+                        textStyle: {
+                            color: '#01FCE3',
+                            fontSize: 15
+                        },
+                    },
+                    {
+                        text: '通道2:●',
+                        left: 260,
+                        textStyle: {
+                            color: '#fc0144',
+                            fontSize: 15
+                        },
+                    },
+                    {
+                        text: '通道3:●',
+                        left: 320,
+                        textStyle: {
+                            color: '#0334fa',
+                            fontSize: 15
+                        },
+                    }
+                ],
+                tooltip: {
+                    trigger: 'axis'
+                },
+                grid: {
+                    left: '5%',
+                    right: '5%',
+                    bottom: '15%'
+                },
+                xAxis: {
+                    data: [],
+                    axisLabel: {
+                        show: true,
+                        textStyle: {
+                            color: "#82ffe6" //X轴文字颜色
+                        }
+                    },
+                },
+                yAxis: {
+                    axisLabel: {
+                        show: true,
+                        textStyle: {
+                            color: "#ebf8ac" //X轴文字颜色
+                        }
+                    },
+                },
+                toolbox: {
+                    right: 10,
+                    feature: {
+                        dataZoom: {
+                            yAxisIndex: 'none'
+                        },
+                        restore: {},
+                        saveAsImage: {}
+                    }
+                },
+                dataZoom: [{
+                    startValue: '0'
+                },
+                    {
+                        type: 'inside'
+                    }
+                ],
+                visualMap: {
+                    right: 5,
+                    show: true
+                },
+                series: [{
+                    name: '结果值',
+                    type: 'line',
+                    lineStyle: {
+                        color: '#01FCE3'
+                    },
+                    data: []
+                },
+                    {
+                        name: '结果值',
+                        type: 'line',
+                        lineStyle: {
+                            color: '#fc0144'
+                        },
+                        data: []
+                    },
+                    {
+                        name: '结果值',
+                        type: 'line',
+                        lineStyle: {
+                            color: '#0334fa'
+                        },
+                        data: []
+                    }
+                ]
+            })
+        );
+
+    }
+
+    // 电量统计柱状图
+
+
+    function elcectricity() {
+        // myChart3 = echarts.init(document.getElementById('elcectricity'));
+
+        option3 = {
+            backgroundColor: '#181432',
+            // color: '#FF6302FF',
+            title: [{
+                text: '供电来源:',
+                left: '1%',
+                textStyle: {
+                    color: '#fcfdfb'
+                },
+            },
+                {
+                    text: '市电:■',
+                    left: 100,
+                    textStyle: {
+                        color: '#FF6302FF',
+                        fontSize: 15
+                    },
+                },
+                {
+                    text: '电池:■',
+                    left: 160,
+                    textStyle: {
+                        color: '#0AFF02FF',
+                        fontSize: 15
+                    },
+                }
+            ],
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow'
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: ecAxisArr,
+                axisLabel: {
+                    color: '#01FCE3',
+                    interval: 0, // 当文字过长时，x轴标签完整显示
+                    rotate: 40 //让文字倾斜显示
+                },
+                axisTick: {
+                    alignWithLabel: true
+                }
+                // data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+            },
+            yAxis: {
+                // data: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+                type: 'value',
+                //下面的就很简单了，最小是多少，最大是多少，默认一次增加多少
+                min: 0,
+                max: 100,
+                interval: 25,
+                axisLabel: {
+                    show: true,
+                    textStyle: {
+                        color: "#ebf8ac" //X轴文字颜色
+                    }
+                },
+            },
+            series: [{
+                data: ecArr,
+                name: '剩余量',
+                type: 'bar',
+                barWidth: 10,
+                showBackground: true,
+                // backgroundStyle: {
+                //     color: 'rgb(10,255,2)'
+                // }
+                itemStyle: {
+                    normal: {
+                        // color:'#FF6302FF', //改变柱子的颜色
+                        color: function (params) {
+                            if (params.value < 100) {
+                                return '#0AFF02FF';
+                            } else {
+                                return '#FF6302FF';
+                            }
+                        }
+                    }
+                },
+            }]
+        };
+
+        //option3 && myChart3.setOption(option3);
+    }
+
+    // 连接MQTT服务器
+    function mqttConnector() {
+        $.ajax({
+            type: "POST",
+            url: prefix + "/config",
+            dataType: "json",
+            success: function (data) {
+                console.log(data);
+                const optionsM = {
+                    clean: true,
+                    connectTimeout: 30 * 1000,
+                    clientId: data.mqtt_client_id,
+                    username: data.mqtt_username,
+                    password: data.mqtt_password,
+                }
+                // console.log(optionsM)
+                const connectUrl = 'ws://' + data.mqtt_ip + ':' + data.mqtt_port + '/mqtt'
+                client = mqtt.connect(connectUrl, optionsM)
+                registerEvent();
+            }
+
+        });
+
+    }
+
+    // 注册监听事件。
+    function registerEvent() {
+        client.on('connect', () => {
+            console.log('MQTT已连接')
+        })
+        client.on('message', (topicstr, msg, packet) => {
+            onMessageArrived(JSON.parse(msg.toString()))
+        })
+        client.on('reconnect', () => {
+            console.log('MQTT lost conn, 自动重连')
+        })
+        client.on('error', () => {
+            console.log('MQTT error , 客户端无法连接或发生解析错误')
+        })
+    }
+
+    function subscribe(topic) {
+        if (client != null && client.connected) {
+            client.subscribe(topic, (err) => {
+                if (!err) {
+                    console.log('订阅成功：', topic)
+                }
+            })
+        }
+    }
+
+    function unsubscribe(topic) {
+        if (client != null && client.connected) {
+            client.unsubscribe(topic, {}, (err) => {
+                if (!err) {
+                    console.log('取消订阅成功：', topic)
+                }
+            })
+        }
+    }
+
+    function closeMqttConn() {
+        if (client != null && client.connected) {
+            client.end(true, (err) => {
+                if (!err) {
+                    console.log('主动关闭MQTT连接')
+                }
+            })
+        }
+    }
+
+    // 存放电量标记
+    var ecFlag = 1;
+    // var iconv = require('iconv-lite');
+    //接收消息事件
+    function onMessageArrived(project) {
+        // 收到消息： data.payloadString
+        // console.log(data);
+        // var project = data;
+        var chlist = project.channel;
+        // 填充第一个图表的三个通大道数据
+        option1.series[0].data = chlist[0].data;
+        option1.series[0].name = chlist[0].channel_name;
+        option1.series[1].data = chlist[1].data;
+        option1.series[1].name = chlist[1].channel_name;
+        option1.series[2].data = chlist[2].data;
+        option1.series[2].name = chlist[2].channel_name;
+        // 存放计算采样率数组
+        var dataAxisArr = new Array();
+        var data_long = parseInt(project.data_long);
+        for (a = 0; a < data_long; a++) {
+            dataAxisArr.push(a);
+        }
+        option1.xAxis.data = dataAxisArr; // 存放X轴标记数组
+        myChart1.setOption(option1);
+
+        // 填充第二个图表的最大值数据
+        // .数组过长则删除操作
+        if (maxArr1.length > 500) {
+            maxArr1.splice(0, (maxArr1.length - 500));
+            maxArr2.splice(0, (maxArr2.length - 500));
+            maxArr3.splice(0, (maxArr3.length - 500));
+        }
+        // 计算第二个图表的数据
+        maxArr1.push(chlist[0].maths[0]);
+        maxArr2.push(chlist[1].maths[0]);
+        maxArr3.push(chlist[2].maths[0]);
+
+        option2.series[0].data = maxArr1;
+        option2.series[1].data = maxArr2;
+        option2.series[2].data = maxArr3;
+        // 存放max图表的x轴数组。
+        var maxAxisArr = new Array();
+        for (b = 0; b < maxArr1.length; b++) {
+            maxAxisArr.push(b);
+        }
+        option2.xAxis.data = maxAxisArr; // 存放X轴标记数组
+        myChart2.setOption(option2);
+
+        // 填充第三个电量统计图表的数据
+        // 每个通道的maths数组定义如下：
+        // 第1个数据为最大值；
+        // 第2个数据为有效值；
+        // 第3个数据为均值；
+        // 第4个数据为振动主频率值；
+        // 第5个数据为市电供电判断（0表示电池供电、1表示市电供电）；
+        // 第6个值为电池剩余量(百分比）。
+        // 各通道的第5、第6个数据是一样的。
+        ecFlag = chlist[0].maths[4]; // 供电标记，0：市电，1：电池
+        if (ecFlag === 0) {
+            var indexOf4 = (ecAxisArr || []).findIndex((item) => item === topic);
+            // 替换原有的电量数据，第6个值为电量百分比
+            ecArr.splice(indexOf4, 1, chlist[0].maths[5]);
+            //option3.series.itemStyle.normal.color='#0AFF02FF';
+        }
+        // ecArr.splice(1, 1, 50);
+        // ecArr.splice(4, 1, 70);
+        option3.series.data = ecArr;
+        // option3.xAxis.data = ecAxisArr;// 存放X轴标记数组
+        myChart3.setOption(option3);
+    }
+
+    setInterval(function () {
+        fetchTopEvent()
+    }, 5000)
+</script>
+</body>
+
+</html>

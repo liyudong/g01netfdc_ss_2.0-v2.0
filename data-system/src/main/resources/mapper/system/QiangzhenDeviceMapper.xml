@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.data.system.mapper.QiangzhenDeviceMapper">
+
+	<!--查询-->
+	<select id="queryList" parameterType="String" resultType="com.data.system.domain.QiangzhenDevice">
+		select
+			id, name, url, topic, posit_x, posit_y, posit_z
+		from dbo.qiangzhen_device
+		<if test="qiangzhenDevice != null">
+			<where>
+				<if test="qiangzhenDevice.id != null ">
+					and id = #{qiangzhenDevice.id}
+				</if>
+				<if test="qiangzhenDevice.name != null and qiangzhenDevice.name != '' ">
+					and name = #{qiangzhenDevice.name}
+				</if>
+				<if test="qiangzhenDevice.topic != null and qiangzhenDevice.topic != '' ">
+					and topic = #{qiangzhenDevice.topic}
+				</if>
+			</where>
+		</if>
+	</select>
+
+	<!--新增-->
+	<insert id="add" parameterType="com.data.system.domain.QiangzhenDevice">
+		insert into dbo.qiangzhen_device(name, url, topic, posit_x, posit_y, posit_z)
+		values( #{qiangzhenDevice.name}, #{qiangzhenDevice.url}, #{qiangzhenDevice.topic}, #{qiangzhenDevice.posit_x}, #{qiangzhenDevice.posit_y}, #{qiangzhenDevice.posit_z})
+	</insert>
+
+	<!--更新-->
+	<update id="update" parameterType="com.data.system.domain.QiangzhenDevice">
+		update dbo.qiangzhen_device
+		<set>
+			<if test="qiangzhenDevice.name != null and qiangzhenDevice.name != '' ">
+				name = #{qiangzhenDevice.name},
+			</if>
+			<if test="qiangzhenDevice.url != null and qiangzhenDevice.url != '' ">
+				url = #{qiangzhenDevice.url},
+			</if>
+			<if test="qiangzhenDevice.topic != null and qiangzhenDevice.topic != '' ">
+				topic = #{qiangzhenDevice.topic},
+			</if>
+			<if test="qiangzhenDevice.posit_x != null ">
+				posit_x = #{qiangzhenDevice.posit_x},
+			</if>
+			<if test="qiangzhenDevice.posit_y != null ">
+				posit_y = #{qiangzhenDevice.posit_y},
+			</if>
+			<if test="qiangzhenDevice.posit_z != null ">
+				posit_z = #{qiangzhenDevice.posit_z},
+			</if>
+		</set>
+		where id = #{qiangzhenDevice.id}
+	</update>
+
+	<delete id="del" parameterType="int">
+		delete from dbo.qiangzhen_device where id = #{id}
+	</delete>
+
+</mapper>

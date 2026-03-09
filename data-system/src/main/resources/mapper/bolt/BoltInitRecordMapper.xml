@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.data.bolt.master.mapper.BoltInitRecordMapper">
+
+    <resultMap type="BoltChanelInitRecord" id="BoltInitRecordResult">
+        <result property="id"    column="id"    />
+        <result property="deviceCode"    column="device_code"    />
+        <result property="channelAddress"    column="channel_address"    />
+        <result property="channelData"    column="channel_data"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="batchId"    column="batch_id"    />
+        <result property="supposeRound"    column="suppose_round"    />
+        <result property="finalRound"    column="final_round"    />
+        <result property="currentDistance"    column="current_distance"    />
+        <result property="beforeVal"    column="before_val"    />
+    </resultMap>
+
+    <sql id="selectBoltInitRecordVo">
+        select id, device_code, channel_address, channel_data, update_time, batch_id,suppose_round,final_round,current_distance,before_val from bolt_init_record
+    </sql>
+
+    <select id="selectBoltInitRecordList" parameterType="BoltChanelInitRecord" resultMap="BoltInitRecordResult">
+        <include refid="selectBoltInitRecordVo"/>
+        <where>
+            <if test="deviceCode != null  and deviceCode != ''"> and device_code = #{deviceCode}</if>
+            <if test="channelAddress != null "> and channel_address = #{channelAddress}</if>
+            <if test="channelData != null  and channelData != ''"> and channel_data = #{channelData}</if>
+            <if test="batchId != null  and batchId != ''"> and batch_id = #{batchId}</if>
+            <if test="supposeRound != null  and supposeRound != ''"> and suppose_round = #{supposeRound}</if>
+            <if test="finalRound != null  and finalRound != ''"> and final_round = #{finalRound}</if>
+            <if test="currentDistance != null  and currentDistance != ''"> and current_distance = #{currentDistance}</if>
+            <if test="beforeVal != null  and beforeVal != ''"> and before_val = #{beforeVal}</if>
+        </where>
+    </select>
+
+    <select id="selectBoltInitRecordById" parameterType="Long" resultMap="BoltInitRecordResult">
+        <include refid="selectBoltInitRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBoltInitRecord" parameterType="BoltChanelInitRecord" keyColumn="id" useGeneratedKeys="true">
+        insert into bolt_init_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+
+            <if test="deviceCode != null">device_code,</if>
+            <if test="channelAddress != null">channel_address,</if>
+            <if test="channelData != null">channel_data,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="batchId != null">batch_id,</if>
+            <if test="supposeRound != null">suppose_round,</if>
+            <if test="finalRound != null">final_round,</if>
+            <if test="currentDistance != null">current_distance,</if>
+            <if test="beforeVal != null">before_val,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+
+        <if test="deviceCode != null">#{deviceCode},</if>
+            <if test="channelAddress != null">#{channelAddress},</if>
+            <if test="channelData != null">#{channelData},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="batchId != null">#{batchId},</if>
+            <if test="supposeRound != null">#{supposeRound},</if>
+            <if test="finalRound != null">#{finalRound},</if>
+            <if test="currentDistance != null">#{currentDistance},</if>
+            <if test="beforeVal != null">#{beforeVal},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBoltInitRecord" parameterType="BoltChanelInitRecord">
+        update bolt_init_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deviceCode != null">device_code = #{deviceCode},</if>
+            <if test="channelAddress != null">channel_address = #{channelAddress},</if>
+            <if test="channelData != null">channel_data = #{channelData},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="batchId != null">batch_id = #{batchId},</if>
+            <if test="supposeRound != null">suppose_round = #{supposeRound},</if>
+            <if test="finalRound != null">final_round = #{finalRound},</if>
+            <if test="currentDistance != null">current_distance = #{currentDistance},</if>
+            <if test="beforeVal != null">before_val = #{beforeVal},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBoltInitRecordById" parameterType="Long">
+        delete from bolt_init_record where id = #{id}
+    </delete>
+
+    <delete id="deleteBoltInitRecordByIds" parameterType="String">
+        delete from bolt_init_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <delete id="deleteChannelDataByDeviceCodeAndBatchIdAndAddress">
+        delete from bolt_init_record where device_code=#{deviceCode} and channel_address=#{channelAddress}
+    </delete>
+    <update id="updateByDeviceCodeAndAddress" parameterType="BoltChanelInitRecord">
+        update bolt_init_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="channelData != null">channel_data = #{channelData},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+
+            <if test="supposeRound != null">suppose_round = #{supposeRound},</if>
+            <if test="finalRound != null">final_round = #{finalRound},</if>
+            <if test="currentDistance != null">current_distance = #{currentDistance},</if>
+            <if test="beforeVal != null">before_val = #{beforeVal},</if>
+        </trim>
+        where device_code = #{deviceCode} and channel_address = #{channelAddress}
+    </update>
+    <update id="updateBatchByDeviceCodeAndAddress"  parameterType="java.util.List">
+        <foreach collection="list" item="item" index="index" open="" close="" separator=";">
+            update bolt_init_record
+            <set>
+                channel_data=${item.channelData},
+                current_distance=${item.currentDistance},
+                before_val=${item.beforeVal}
+            </set>
+            where device_code = #{item.deviceCode} and channel_address=#{item.channelAddress}
+        </foreach>
+    </update>
+</mapper>

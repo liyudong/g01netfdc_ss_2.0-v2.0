@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.data.system.mapper.GsnLocalVibrationEventMapper">
+    <select id="selectPublicItemMap" parameterType="String" resultType="java.util.LinkedHashMap">
+        ${sqlLinkedHashMapStr}
+    </select>
+    <select id="selectPublicItemList" parameterType="String" resultType="java.util.ArrayList">
+        ${sqlListStr}
+    </select>
+    <select id="selectPublicItemString" parameterType="String" resultType="java.lang.String">
+        ${sqlStringSql}
+    </select>
+
+    <select id="getQiangzhentable" parameterType="Map" resultType="java.util.LinkedHashMap">
+        SELECT RTRIM(t.[监测仪或测点编号]) AS name,
+        RTRIM(t.[时间]) AS [time],
+        RTRIM(t.[数据文件路径]) AS filepath,
+        RTRIM(t.[烈度值度]) AS intensity,
+        RTRIM(t.[各方向最大加速度g]) AS max_acceleration,
+        RTRIM(t.[各方向最大振动速度厘米每秒]) AS max_vibration_velocity,
+        RTRIM(t.[各方向最大位移mm]) AS max_displacement,
+        RTRIM(t.[安全评估等级]) AS safety_assessment_level,
+        RTRIM(t.[高级报告路径]) AS advanced_report_path
+        FROM
+        dbo.qiangzhen AS t where 1=1
+        <if test="name != null and name != ''">
+            AND t.[监测仪或测点编号] = #{name}
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND t.[时间] <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND t.[时间] <![CDATA[ <= ]]> #{endTime}
+        </if>
+        order by 2 desc
+    </select>
+    <!--    <resultMap id="FloatTOString" type="com.data.system.domain.LinkedHashMapForString">-->
+    <!--        <result column="[时间] " jdbcType="VARCHAR" property="create_time"/>-->
+    <!--        <result column="[通道1峰峰值] " jdbcType="VARCHAR" property="channel1peak"/>-->
+    <!--        <result column="[通道1有效值] " jdbcType="VARCHAR" property="channel1rms"/>-->
+    <!--        <result column="[通道1均值] " jdbcType="VARCHAR" property="channel1mean"/>-->
+    <!--        <result column="[通道1主频率值] " jdbcType="VARCHAR" property="channel1frequency"/>-->
+    <!--        <result column="[通道2峰峰值] " jdbcType="VARCHAR" property="channel2peak"/>-->
+    <!--        <result column="[通道2有效值] " jdbcType="VARCHAR" property="channel2rms"/>-->
+    <!--        <result column="[通道2均值] " jdbcType="VARCHAR" property="channel2mean"/>-->
+    <!--        <result column="[通道2主频率值] " jdbcType="VARCHAR" property="channel2frequency"/>-->
+    <!--        <result column="[通道3峰峰值] " jdbcType="VARCHAR" property="channel3peak"/>-->
+    <!--        <result column="[通道3有效值] " jdbcType="VARCHAR" property="channel3rms"/>-->
+    <!--        <result column="[通道3均值] " jdbcType="VARCHAR" property="channel3mean"/>-->
+    <!--        <result column="[通道3主频率值] " jdbcType="VARCHAR" property="channel3frequency"/>-->
+    <!--        <result column="[通道4峰峰值] " jdbcType="VARCHAR" property="channel4peak"/>-->
+    <!--        <result column="[通道4有效值] " jdbcType="VARCHAR" property="channel4rms"/>-->
+    <!--        <result column="[通道4均值] " jdbcType="VARCHAR" property="channel4mean"/>-->
+    <!--        <result column="[通道4主频率值] " jdbcType="VARCHAR" property="channel4frequency"/>-->
+    <!--        <result column="[通道5峰峰值] " jdbcType="VARCHAR" property="channel5peak"/>-->
+    <!--        <result column="[通道5有效值] " jdbcType="VARCHAR" property="channel5rms"/>-->
+    <!--        <result column="[通道5均值] " jdbcType="VARCHAR" property="channel5mean"/>-->
+    <!--        <result column="[通道5主频率值] " jdbcType="VARCHAR" property="channel5frequency"/>-->
+    <!--        <result column="[通道6峰峰值] " jdbcType="VARCHAR" property="channel6peak"/>-->
+    <!--        <result column="[通道6有效值] " jdbcType="VARCHAR" property="channel6rms"/>-->
+    <!--        <result column="[通道6均值] " jdbcType="VARCHAR" property="channel6mean"/>-->
+    <!--        <result column="[通道6主频率值] " jdbcType="VARCHAR" property="channel6frequency"/>-->
+    <!--        <result column="[通道7峰峰值] " jdbcType="VARCHAR" property="channel7peak"/>-->
+    <!--        <result column="[通道7有效值] " jdbcType="VARCHAR" property="channel7rms"/>-->
+    <!--        <result column="[通道7均值] " jdbcType="VARCHAR" property="channel7mean"/>-->
+    <!--        <result column="[通道7主频率值] " jdbcType="VARCHAR" property="channel7frequency"/>-->
+    <!--        <result column="[通道8峰峰值] " jdbcType="VARCHAR" property="channel8peak"/>-->
+    <!--        <result column="[通道8有效值] " jdbcType="VARCHAR" property="channel8rms"/>-->
+    <!--        <result column="[通道8均值] " jdbcType="VARCHAR" property="channel8mean"/>-->
+    <!--        <result column="[通道8主频率值] " jdbcType="VARCHAR" property="channel8frequency"/>-->
+    <!--    </resultMap>-->
+
+</mapper>

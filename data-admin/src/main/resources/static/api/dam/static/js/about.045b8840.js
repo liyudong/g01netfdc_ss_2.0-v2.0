@@ -1,0 +1,2 @@
+(self["webpackChunkthreeapp"]=self["webpackChunkthreeapp"]||[]).push([[443],{1722:function(n,e,t){"use strict";t.r(e),t.d(e,{default:function(){return f}});var r=t(9812),u=t(8067),a=t.n(u),s=t(1749);const o={class:"about"},c=(0,r._)("h1",null,"测试",-1),i=[c];var p={__name:"AboutView",setup(n){return s.log(a()),(n,e)=>((0,r.wg)(),(0,r.iD)("div",o,i))}};const l=p;var f=l},8067:function(n){n.exports="void main(){\r\n    \r\n}"}}]);
+//# sourceMappingURL=about.045b8840.js.map

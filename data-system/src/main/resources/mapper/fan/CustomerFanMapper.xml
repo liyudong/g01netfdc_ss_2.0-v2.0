@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.data.bolt.fan.mapper.CustomerFanMapper">
+
+    <resultMap type="CustomerFan" id="CustomerFanResult">
+        <result property="id"    column="id"    />
+        <result property="proId"    column="pro_id"    />
+        <result property="fanName"    column="fan_name"    />
+        <result property="fanCode"    column="fan_code"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectCustomerFanVo">
+        select id, pro_id, fan_name, fan_code, update_time, del_flag from customer_fan
+    </sql>
+
+    <select id="selectCustomerFanList" parameterType="CustomerFan" resultMap="CustomerFanResult">
+        <include refid="selectCustomerFanVo"/>
+        <where>
+            <if test="proId != null "> and pro_id = #{proId}</if>
+            <if test="fanName != null  and fanName != ''"> and fan_name like ('%' + #{fanName} + '%')</if>
+            <if test="fanCode != null  and fanCode != ''"> and fan_code = #{fanCode}</if>
+        </where>
+    </select>
+
+    <select id="selectCustomerFanById" parameterType="Long" resultMap="CustomerFanResult">
+        <include refid="selectCustomerFanVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertCustomerFan" useGeneratedKeys="true" parameterType="CustomerFan" keyProperty="id">
+        insert into customer_fan
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+
+            <if test="proId != null">pro_id,</if>
+            <if test="fanName != null">fan_name,</if>
+            <if test="fanCode != null">fan_code,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+
+            <if test="proId != null">#{proId},</if>
+            <if test="fanName != null">#{fanName},</if>
+            <if test="fanCode != null">#{fanCode},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCustomerFan" parameterType="CustomerFan">
+        update customer_fan
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="proId != null">pro_id = #{proId},</if>
+            <if test="fanName != null">fan_name = #{fanName},</if>
+            <if test="fanCode != null">fan_code = #{fanCode},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCustomerFanById" parameterType="Long">
+        delete from customer_fan where id = #{id}
+    </delete>
+
+    <delete id="deleteCustomerFanByIds" parameterType="String">
+        delete from customer_fan where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="selectByProIds" resultMap="CustomerFanResult" parameterType="String">
+        select *  from customer_fan where pro_id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+</mapper>
